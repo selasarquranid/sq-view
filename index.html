@@ -61,7 +61,7 @@ body.fdraw .pg canvas{touch-action:none!important}
 #pres .pg{margin:0}
 #pres .wait{color:#888;font-size:15px;text-align:center;padding:20px}
 body.pres #bar,body.pres #lib,body.pres #pick,body.pres #view{display:none!important}body.pres #pres{display:flex}
-body.clean #bar{position:fixed;top:0;left:0;right:0;transform:translateY(-110%);transition:transform .18s;box-shadow:0 4px 18px #000a}
+body.clean #bar{position:fixed;top:0;left:0;right:0;transform:translateY(-110%);transition:transform .18s;box-shadow:none}body.clean.peek #bar{box-shadow:0 4px 18px #000a}
 body.clean.peek #bar{transform:none}
 body.clean #view{padding:0}body.clean .pg{margin-bottom:6px}
 #fab{display:none;position:fixed;right:14px;bottom:14px;z-index:30;opacity:.35;border-radius:50%;width:44px;height:44px;padding:0;font-size:20px}
@@ -214,6 +214,14 @@ body.psbon #view{margin-left:190px}
 body.psbon #panel .top{flex-wrap:nowrap;justify-content:space-between}body.psbon #panel .top>span{display:none}body.psbon #panel .tabs{order:0;width:auto;margin:0}body.psbon #panel .tabs button{padding:4px 7px}body.psbon #panel .top button{padding:4px 6px}body.psbon .ic{width:17px;height:17px}
 .fsort{width:100%;flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);justify-content:center}.fsort button{padding:4px 12px;font-size:13px}.fsort button.on{background:var(--brand);color:#fff;border-color:var(--brand)}body.psbon .fsort{flex-wrap:wrap;flex-basis:auto;flex:none}body.psbon .fsort span{display:none}
 .fgrp{width:100%;flex-basis:100%;font-size:13px;font-weight:700;color:var(--ink2);padding:6px 4px 0;border-bottom:1px solid var(--line)}body.psbon .fgrp{flex:none;width:140px;font-size:12px}
+#pgnav{display:none;position:fixed;bottom:18px;right:18px;z-index:22;gap:8px}body.paged-on #pgnav{display:flex}#pgnav button{width:46px;height:46px;border-radius:50%;font-size:26px;line-height:1;background:#fffffff0;box-shadow:0 3px 12px #0003;padding:0}
+body.presenting #pgnav{right:calc(var(--ppw,300px) + 18px)}body.pphidden #pgnav{right:18px}
+
+#mini{display:none;position:fixed;left:10px;bottom:10px;z-index:45;gap:2px;padding:4px;background:#ffffffe6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #0002;align-items:center}
+#mini button{border:0;background:transparent;padding:6px;font-size:20px;line-height:1;min-width:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+#mini button.on{background:var(--brand);color:#fff}#mini .ic{width:19px;height:19px}
+body.clean #mini{display:flex}body.clean #fab{display:none!important}body.clean #pgnav{display:none!important}
+#mini.fold>*:not(#mfold){display:none}#mini.fold{opacity:.45;padding:2px}#mini.fold #mfold::after{content:'+'}#mini.fold #mfold{font-size:0}#mini.fold #mfold::after{font-size:20px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol><symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-hl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7M5 11l9 9"/></symbol><symbol id="i-laser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol><symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol><symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-cast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m9 15.5.6-2.4 5-5a1.2 1.2 0 0 1 1.8 1.8l-5 5z"/></symbol><symbol id="i-al-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol><symbol id="i-al-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol><symbol id="i-al-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol><symbol id="i-al-j" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol><symbol id="i-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol></svg>
 <div id="bar">
@@ -258,6 +266,7 @@ body.psbon #panel .top{flex-wrap:nowrap;justify-content:space-between}body.psbon
   <div class="row" style="padding:4px 2px"><span style="font-size:13px;opacity:.8">📺 Layar Zoom</span><select id="presmode" style="padding:6px;border-radius:8px"><option value="follow">ikuti tampilan</option><option value="page">per halaman</option></select></div>
 </div>
 <div id="tabs" style="display:none"></div>
+<div id="pgnav"><button id="pgprev" title="Halaman berikutnya (mushaf: ke kiri)">‹</button><button id="pgnext" title="Halaman sebelumnya">›</button></div>
 <button id="ppshow" title="Tampilkan panel catatan"><svg class="ic"><use href="#i-pr"/></svg> Catatan</button>
 <div id="presp">
  <div class="pp-top"><b>Presentasi</b><button id="pphide" title="Sembunyikan panel catatan"><svg class="ic"><use href="#i-pr"/></svg></button><button id="ppclose" title="Tutup mode presentasi (Esc)"><svg class="ic"><use href="#i-x"/></svg></button></div>
@@ -282,6 +291,8 @@ body.psbon #panel .top{flex-wrap:nowrap;justify-content:space-between}body.psbon
 <div id="panel"><div class="top"><button id="pclose" title="Tutup"><svg class="ic"><use href="#i-x"/></svg></button><button id="psbtn" title="Tampilkan sebagai sidebar"><svg class="ic"><use href="#i-pr"/></svg></button><div class="tabs"><button data-pt="all" class="on" title="Semua halaman"><svg class="ic"><use href="#i-grid"/></svg></button><button data-pt="fav" title="Favorit"><svg class="ic"><use href="#i-bookmark"/></svg></button><button data-pt="toc" title="Daftar isi"><svg class="ic"><use href="#i-rows"/></svg></button></div><span style="width:60px"></span></div><div id="pbody"></div></div>
 <div id="pres"><div class="wait">📺 Layar Presentasi<br><br>Buka PDF di jendela utama.<br>Bagikan jendela ini di Zoom.</div></div>
 <button id="fab" title="Tampilkan/sembunyikan toolbar">⚙︎</button>
+<div id="mini"><button data-mt="hand" title="Geser"><svg class="ic"><use href="#i-hand"/></svg></button><button data-mt="pen" title="Pena"><svg class="ic"><use href="#i-pen"/></svg></button><button data-mt="hl" title="Stabilo"><svg class="ic"><use href="#i-hl"/></svg></button><button data-mt="er" title="Penghapus"><svg class="ic"><use href="#i-eraser"/></svg></button><button data-mt="ptr" title="Penunjuk"><svg class="ic"><use href="#i-laser"/></svg></button><button id="mundo" title="Urungkan"><svg class="ic"><use href="#i-undo"/></svg></button><button id="mprev" title="Halaman berikutnya">‹</button><button id="mnext" title="Halaman sebelumnya">›</button><button id="mexit" title="Keluar layar bersih"><svg class="ic"><use href="#i-x"/></svg></button><button id="mfold" title="Kecilkan">–</button></div>
+
 <div id="gate"><div class="in"><div style="font-size:20px;display:flex;align-items:center;gap:8px;justify-content:center"><img src="lib/logo-sq.png" style="height:34px">SQ View</div><div id="gateMsg"></div><button id="gateBtn" class="pri">Masuk dengan Google</button></div></div>
 <script src="lib/pdf.min.js"></script>
 <script>
@@ -719,7 +730,7 @@ $('#clrpg').onclick=()=>{const n=curPage,l=data.pages[n]||[];if(!l.length){st('H
   undoS.push({n,a:'snap',before:JSON.parse(JSON.stringify(l)),after:[]});redoS.length=0;data.pages[n]=[];pages[n]&&redraw(pages[n]);castDraw(n);touch()};
 
 // ---------- layar penuh di jendela browser ----------
-function setClean(on){document.body.classList.toggle('clean',on);document.body.classList.remove('peek');$('#btnclean').classList.toggle('on',on)}
+function setClean(on){document.body.classList.toggle('clean',on);document.body.classList.remove('peek');$('#btnclean').classList.toggle('on',on);if(on)closePanel();if(typeof refit==='function')refit()}
 $('#btnclean').onclick=()=>setClean(!document.body.classList.contains('clean'));
 $('#fab').onclick=()=>document.body.classList.toggle('peek');
 addEventListener('mousemove',e=>{if(!document.body.classList.contains('clean'))return;
@@ -969,7 +980,7 @@ $('#fmode').onchange=e=>{FMODE=e.target.value;try{localStorage.setItem('coretpdf
   v.addEventListener('touchstart',e=>{if(!document.body.classList.contains('fdraw')||e.touches.length!==2)return;e.preventDefault();
     g={m:mid(e.touches),d:dist(e.touches)};f=1},{passive:false});
   v.addEventListener('touchmove',e=>{if(!g||e.touches.length!==2)return;e.preventDefault();const m=mid(e.touches);
-    v.scrollLeft-=m[0]-g.m[0];v.scrollTop-=m[1]-g.m[1];g.m=m;
+    if(!isPaged()){v.scrollLeft-=m[0]-g.m[0];v.scrollTop-=m[1]-g.m[1]}g.m=m;
     f=Math.min(5/scale,Math.max(.4/scale,dist(e.touches)/g.d));live()},{passive:false});
   v.addEventListener('touchend',e=>{if(!g||e.touches.length>=2)return;g=null;const k=f;f=1;live();if(Math.abs(k-1)>.06)zoom(k)});
 })();
@@ -1082,7 +1093,10 @@ applyEdit();
 const isPaged=()=>RMODE==='page'&&!$('#view').classList.contains('zoomed');
 function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].filter(d=>d.classList.contains('pg'));
   let i=els.findIndex(d=>d._n===curPage);if(i<0)i=0;const t=els[Math.max(0,Math.min(els.length-1,i+dir))];if(!t)return;
-  v.scrollTo({top:t.offsetTop-Math.max(0,(v.clientHeight-t.offsetHeight)/2),behavior:'smooth'})}
+  const to=t.offsetTop-Math.max(0,(v.clientHeight-t.offsetHeight)/2),from=v.scrollTop,t0=performance.now(),D=260;cancelAnimationFrame(pageStep._r);clearTimeout(pageStep._t);
+  // animasi sendiri: scrollTo 'smooth' tidak jalan di Safari iPad untuk wadah overflow:hidden
+  const stepA=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);v.scrollTop=from+(to-from)*e;if(k<1)pageStep._r=requestAnimationFrame(stepA)};
+  pageStep._r=requestAnimationFrame(stepA);pageStep._t=setTimeout(()=>{v.scrollTop=to},D+80)}
 (()=>{const v=$('#view');let acc=0,lock=0;
   v.addEventListener('wheel',e=>{if(!isPaged()||e.ctrlKey||e.metaKey)return;e.preventDefault();
     if(Date.now()<lock)return;acc+=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:-e.deltaX;
@@ -1094,11 +1108,24 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
     const T=e.touches;t0={x:[...T].reduce((a,t)=>a+t.clientX,0)/T.length,y:[...T].reduce((a,t)=>a+t.clientY,0)/T.length,n:T.length,time:Date.now()};
     if(T.length===1)e.preventDefault()},{passive:false});
   v.addEventListener('touchmove',e=>{if(isPaged()&&t0&&e.touches.length===1)e.preventDefault()},{passive:false});
-  v.addEventListener('touchend',e=>{if(!isPaged()||!t0||e.touches.length)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y;t0=null;
-    if(Math.max(Math.abs(dx),Math.abs(dy))<45)return;
+  v.addEventListener('touchend',e=>{if(!isPaged()||!t0||e.touches.length)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y,t0n=t0.n,tt=t0.time;t0=null;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<45){ // ketuk tepi kiri/kanan = pindah halaman (bila jari tidak sedang menulis)
+      if(t0n===1&&Date.now()-tt<350&&(tool==='hand'||!document.body.classList.contains('fdraw'))&&!['ptr','txt','sel'].includes(tool)){const r=v.getBoundingClientRect(),x=c.clientX-r.left;
+        if(x<r.width*0.18)pageStep(1);else if(x>r.width*0.82)pageStep(-1)}return}
     // mushaf Arab: geser ke kanan = halaman berikutnya; geser ke atas = berikutnya
     pageStep(Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy<0?1:-1))});
 })();
+
+$('#pgprev').onclick=()=>pageStep(1);$('#pgnext').onclick=()=>pageStep(-1);
+setInterval(()=>document.body.classList.toggle('paged-on',!!pdf&&$('#view').style.display==='block'&&isPaged()),400);
+
+// ---------- mode bersih (untuk AirPlay/berbagi layar iPad): hanya halaman + alat mini kecil di pojok ----------
+function updMini(){document.querySelectorAll('#mini [data-mt]').forEach(b=>b.classList.toggle('on',b.dataset.mt===tool))}
+document.querySelectorAll('#mini [data-mt]').forEach(b=>b.onclick=()=>{setTool(b.dataset.mt);updMini()});
+$('#mundo').onclick=()=>undo();
+$('#mprev').onclick=()=>isPaged()?pageStep(1):gotoPage(curPage+1);$('#mnext').onclick=()=>isPaged()?pageStep(-1):gotoPage(curPage-1);
+$('#mexit').onclick=()=>setClean(false);$('#mfold').onclick=()=>$('#mini').classList.toggle('fold');
+setInterval(updMini,500);
 
 addEventListener('load',()=>{if('serviceWorker'in navigator&&!PRES)navigator.serviceWorker.register('sw.js').catch(()=>{})});
 // ---------- judul dokumen (HP): nama PDF + peserta + halaman; ketuk = pilih peserta ----------
@@ -1122,7 +1149,16 @@ document.querySelectorAll('#popmore [data-proxy]').forEach(e=>e.onclick=()=>{clo
 // ---------- presentasi (Zoom) ----------
 // PRES didefinisikan di awal skrip
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('coretpdf'):null;
-function cast(m){if(bc&&!PRES)try{bc.postMessage(m)}catch(e){}}
+const CSRC=Math.random().toString(36).slice(2,8);let cseq=0;
+// Siaran: ke jendela Layar Zoom di browser yang sama (BroadcastChannel) DAN lewat server Mac (iPad/iPhone di Wi-Fi rumah -> Layar Zoom di Mac)
+const RC={pend:new Map(),busy:false,subs:1,next:0};
+function rcSend(m){if(ONLINE||PRES)return;const live=(m.type==='draw'&&m.live)||m.type==='ptr';
+  if(live&&RC.subs===0&&Date.now()<RC.next)return;
+  RC.pend.set(m.type+(m.type==='draw'?':'+m.n:''),m);if(!RC.busy)rcFlush()}
+function rcFlush(){if(!RC.pend.size){RC.busy=false;return}RC.busy=true;const batch=[...RC.pend.values()];RC.pend.clear();
+  fetch('/api/cast',{method:'PUT',body:JSON.stringify(batch)}).then(r=>r.json()).then(j=>{RC.subs=j.n||0;if(!RC.subs)RC.next=Date.now()+3000})
+    .catch(()=>{RC.subs=0;RC.next=Date.now()+5000}).finally(rcFlush)}
+function cast(m){if(PRES)return;m._s=CSRC;m._q=++cseq;if(bc)try{bc.postMessage(m)}catch(e){}rcSend(m)}
 let castQ=null;
 function castDraw(n,live){if(PRES||!bc)return;
   const m={type:'draw',fid,n,strokes:data.pages[n]||[],live:live||null};
@@ -1222,7 +1258,8 @@ const P={fid:null,doc:null,n:0,strokes:[],live:null,d:null,tok:0,pend:null};
 function presInit(){
   document.body.classList.add('pres');document.title='📺 Layar Presentasi';
   if(!bc){$('#pres').innerHTML='<div class="wait">Browser ini belum mendukung layar presentasi.</div>';return}
-  bc.onmessage=async e=>{const m=e.data;if(!m)return;
+  const seen={};
+  const handle=async m=>{if(!m)return;if(m._s){if(m._q<=(seen[m._s]||0))return;seen[m._s]=m._q}
     if(m.type==='open'){P.mode=m.mode||'page';return presOpen(m)}
     if(m.type==='view'){if(m.fid!==P.fid)return;P.mode='follow';P.lastView=m;if(P.doc)folShow(m);return}
     if(P.mode==='follow'&&m.fid===P.fid&&P.doc){if(m.type==='draw'){F.ink[m.n]=m.strokes;F.live[m.n]=m.live;folInk(m.n)}else if(m.type==='ptr'){F.ptr=m;folInk(m.n)}return}
@@ -1231,6 +1268,8 @@ function presInit(){
     if(m.type==='page')presShow(m.n,m.strokes);
     else if(m.type==='ptr'){if(m.n===P.n){P.ptr=m;presInk()}}
     else if(m.type==='draw'){if(m.n===P.n){P.strokes=m.strokes;P.live=m.live;presInk()}else presShow(m.n,m.strokes)}};
+  bc.onmessage=e=>handle(e.data);
+  if(!ONLINE&&window.EventSource){const es=new EventSource('/api/cast/stream');es.onmessage=e=>{try{handle(JSON.parse(e.data))}catch(x){}}}
   bc.postMessage({type:'hello'});
   let wq=null;addEventListener('wheel',e=>{if(e.ctrlKey||!P.fid)return;e.preventDefault();const k=F.px||P.pxw||800;
     if(!wq){wq={dx:0,dy:0};setTimeout(()=>{bc.postMessage({type:'nav-scroll',fid:P.fid,dx:wq.dx,dy:wq.dy});wq=null},16)}wq.dx+=e.deltaX/k;wq.dy+=e.deltaY/k},{passive:false});
