@@ -243,6 +243,10 @@ body.clean #mini{display:flex}body.clean #fab{display:none!important}body.clean 
   #row2{flex-basis:auto!important;margin:0!important;border-top:0!important;padding:0 0 0 6px!important;overflow:visible!important;border-left:1px solid var(--line)!important}
   #tools{flex-wrap:nowrap!important;flex:none!important}
 }
+
+#ctxm{display:none;position:fixed;z-index:200;flex-direction:column;min-width:200px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0003}
+#ctxm button{border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:7px;font-size:13.5px;color:var(--ink)}#ctxm button:hover{background:#FFF3E1}
+body.tabdrag #view{opacity:.85}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol><symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-hl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7M5 11l9 9"/></symbol><symbol id="i-laser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol><symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol><symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-cast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m9 15.5.6-2.4 5-5a1.2 1.2 0 0 1 1.8 1.8l-5 5z"/></symbol><symbol id="i-al-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol><symbol id="i-al-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol><symbol id="i-al-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol><symbol id="i-al-j" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol><symbol id="i-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol></svg>
 <div id="bar">
@@ -321,6 +325,8 @@ const $=s=>document.querySelector(s);let stT=0;const st=t=>{const e=$('#status')
 const saveSt=k=>{const e=$('#savest');if(!e)return;e.className=k||'';e.title={dirty:'Belum tersimpan',saving:'Menyimpan ke Drive…',err:'Gagal menyimpan — dicoba lagi'}[k]||'Tersimpan di Drive'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PRES=new URLSearchParams(location.search).has('present');
+const QS=new URLSearchParams(location.search),WIN2=QS.has('win'); // jendela tambahan ("buka di jendela baru")
+const MULTIWIN=!(navigator.maxTouchPoints>1||/iPhone|iPad|Android/.test(navigator.userAgent)); // hanya Mac/laptop
 let tool='pen',color='#111111',width=2.2,scale=1,fid=null,fname='',pdf=null,docP=null;
 let meta={books:[]},book='',data={pages:{}},dirty=false,timer=null,curPage=1,posTimer=null,metaDirty=false;
 const undoS=[],redoS=[],pages={};
@@ -382,13 +388,15 @@ function card(i){const d=document.createElement('div');d.className='it';
     th.textContent=i.id==='LROOT'?'💻':f?'📁':'📄';nm.textContent=i.name.replace(/(\.pdf)+$/i,'');d.append(th,nm);
     if(!f){thumbFor(i.id,th);const sb=document.createElement('button');sb.className='star'+(isFav(i.id)?' on':'');sb.textContent=isFav(i.id)?'★':'☆';sb.title='Favorit';
       sb.onclick=e=>{e.stopPropagation();if(isFav(i.id))SET.favPdf=SET.favPdf.filter(x=>x.id!==i.id);else SET.favPdf.push({id:i.id,name:i.name});saveSet();load(curFolder,$('#q').value)};d.append(sb)}
-    d.onclick=()=>f?load(i.id):openTab(i.id,i.name);return d
+    d.onclick=()=>f?load(i.id):openTab(i.id,i.name);
+    if(!f&&MULTIWIN)d.oncontextmenu=ev=>{ev.preventDefault();ctxMenu(ev,[['Buka',()=>openTab(i.id,i.name)],['Buka di jendela baru',()=>openWindow({fid:i.id,name:i.name})]])};
+    return d
 }
 function setView(rows){$('#list').classList.toggle('rows',rows);document.querySelectorAll('#favs .grid').forEach(g=>g.classList.toggle('rows',rows));$('#vrows').classList.toggle('on',rows);$('#vgrid').classList.toggle('on',!rows);try{localStorage.setItem('coretpdf_view',rows?'rows':'grid')}catch(e){}}
 $('#vgrid').onclick=()=>setView(false);$('#vrows').onclick=()=>setView(true);
 setView((()=>{try{return localStorage.getItem('coretpdf_view')==='rows'}catch(e){return false}})());
 let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>load(curFolder,e.target.value),400)};
-$('#home').onclick=()=>{hideDet();closePanel();tabSnap();saveAll();pdf=null;fid=null;ACT=-1;renderTabs();show('lib');document.title='SQ View';$('#q').value='';load('')};
+$('#home').onclick=()=>{if(!WIN2)try{localStorage.setItem('coretpdf_last','')}catch(e){}hideDet();closePanel();tabSnap();saveAll();pdf=null;fid=null;ACT=-1;renderTabs();show('lib');document.title='SQ View';$('#q').value='';load('')};
 
 // ---------- buka PDF & pilih peserta ----------
 const MCACHE=new Map(),DCACHE=new Map(); // meta & coretan tab yang pernah dibuka (agar pindah tab seketika)
@@ -398,6 +406,7 @@ function getDoc(id){if(DOCS.has(id)){const d=DOCS.get(id);DOCS.delete(id);DOCS.s
   while(DOCS.size>4){const [k,v]=DOCS.entries().next().value;if(TABS.some(t=>t.fid===k)&&DOCS.size<=6)break;DOCS.delete(k);v.then(x=>x.destroy()).catch(()=>{})}
   return d}
 async function openPdf(id,name,bookId,tabState){
+  if(!WIN2&&!PRES)try{localStorage.setItem('coretpdf_last',id)}catch(e){}
   loadSet().then(()=>{SET.recent=[{id,name},...(SET.recent||[]).filter(x=>x.id!==id)].slice(0,4);saveSet()}).catch(()=>{});
   st('Membuka…');hideDet();fid=id;fname=name.replace(/(\.pdf)+$/i,'');pdf=null;
   ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);$('#view').innerHTML='<div class="loading">Membuka…</div>';if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
@@ -1109,8 +1118,9 @@ $('#selDel').onclick=selDelete;$('#selEdit').onclick=()=>{const d=SEL.d,it=SEL.i
 $('#setp1').onclick=async()=>{closePops();if(typeof curPage!=='number')return;if(!confirm(`Jadikan halaman PDF ke-${curPage} sebagai Al-Fatihah (hal. 1 mushaf)?`))return;meta.offset=curPage-1;meta.mcheck=true;await saveMeta(true);notePage(true);st('Tersimpan: Al-Fatihah = halaman PDF ke-'+curPage)};
 // ---------- tab (beberapa PDF terbuka sekaligus) ----------
 // Disimpan per perangkat. Hanya tab aktif yang digambar; tab lain cukup diingat posisinya.
-let TABS=(()=>{try{return JSON.parse(localStorage.getItem('coretpdf_tabs')||'[]')}catch(e){return []}})(),ACT=-1;
-const saveTabs=()=>{try{localStorage.setItem('coretpdf_tabs',JSON.stringify(TABS))}catch(e){}};
+const TABKEY=WIN2?'coretpdf_tabs_w'+QS.get('win'):'coretpdf_tabs',TABST=WIN2?sessionStorage:localStorage;
+let TABS=(()=>{try{return JSON.parse(TABST.getItem(TABKEY)||'[]')}catch(e){return []}})(),ACT=-1;
+const saveTabs=()=>{try{TABST.setItem(TABKEY,JSON.stringify(TABS))}catch(e){}};
 function tabUpd(o){if(ACT<0||!TABS[ACT]||TABS[ACT].fid!==fid)return;Object.assign(TABS[ACT],o);saveTabs();if('book'in o)renderTabs()}
 function tabSnap(){if(ACT>=0&&TABS[ACT]&&TABS[ACT].fid===fid&&pdf){TABS[ACT].page=curPage;TABS[ACT].scale=scale;saveTabs()}}
 function tabTitle(t){const nm=t.name.replace(/(\.pdf)+$/i,'');const b=t.fid===fid&&meta.books?meta.books.find(x=>x.id===t.book):null;
@@ -1122,6 +1132,11 @@ function renderTabs(){const T=$('#tabs');if(!T)return;if(PRES){T.style.display='
     e.innerHTML=`<span class="tt"></span><button class="tx" title="Tutup tab"><svg class="ic"><use href="#i-x"/></svg></button>`;
     e.querySelector('.tt').textContent=tabTitle(t);
     e.onclick=ev=>{if(ev.target.closest('.tx')){closeTab(i);return}if(i!==ACT)switchTab(i);else if($('#view').style.display!=='block')backToView()};
+    if(MULTIWIN){e.draggable=true;
+      e.ondragstart=ev=>{ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',t.name);document.body.classList.add('tabdrag')};
+      e.ondragend=ev=>{document.body.classList.remove('tabdrag');const x=ev.screenX,y=ev.screenY,out=x<screenX||x>screenX+outerWidth||y<screenY||y>screenY+outerHeight;
+        if(out||ev.dataTransfer.dropEffect==='none'&&(ev.clientY>innerHeight||ev.clientY<0||ev.clientX<0||ev.clientX>innerWidth))tabToWindow(i,x,y)};
+      e.oncontextmenu=ev=>{ev.preventDefault();ctxMenu(ev,[['Pindahkan ke jendela baru',()=>tabToWindow(i)],['Tutup tab',()=>closeTab(i)]])}}
     T.append(e)});
   const on=T.querySelector('.tab.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest'})}
 async function switchTab(i){const t=TABS[i];if(!t)return;tabSnap();saveAll(); // simpan di latar belakang (data yang disimpan sudah dipegang)
@@ -1171,11 +1186,11 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
 (()=>{const v=$('#view');let acc=0,lock=0;
   // Trackpad Mac: geser kiri/kanan = halaman ikut jari, lepas = pindah dengan efek geser (seperti aplikasi Al Quran).
   // Satu gerakan = paling banyak satu halaman (sisa luncuran trackpad diabaikan).
-  let sw=null,idle=0,gestEnd=0,unlockT=0,lockAt=0,lastMag=0;
+  let sw=null,idle=0,gestEnd=0,unlockT=0,lockAt=0,lastMag=0,lastEvT=0;
   const pgOf=()=>pgEl[curPage];
   const setX=(d,x,o)=>{if(!d)return;d.style.transition='none';d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o};
   const anim=(d,x,o,ms)=>new Promise(r=>{if(!d)return r();d.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1),opacity ${ms}ms`;d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o;setTimeout(r,ms)});
-  async function swEnd(){const g=sw;sw=null;if(!g)return;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300);const d=g.d,w=d.offsetWidth||600,dx=g.dx,v2=g.vel;
+  async function swEnd(){const g=sw;sw=null;if(!g)return;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250);const d=g.d,w=d.offsetWidth||600,dx=g.dx,v2=g.vel;
     const go=Math.abs(dx)>w*0.10||(Math.abs(dx)>w*0.04&&Math.abs(v2)>0.4);
     const dir=dx>0?1:-1; // jari ke kanan = halaman berikutnya (mushaf dibuka ke kiri)
     const els=[...v.children].filter(x=>x.classList.contains('pg')),i=els.indexOf(d),t=els[i+dir];
@@ -1185,21 +1200,22 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
     setX(t,-dir*w*0.25,.4);await new Promise(r=>requestAnimationFrame(r));await anim(t,0,1,150);setX(t,0)}
   v.addEventListener('wheel',e=>{if(!isPaged()||e.ctrlKey||e.metaKey)return;e.preventDefault();
     const now=Date.now(),horiz=Math.abs(e.deltaX)>Math.abs(e.deltaY),mag=Math.max(Math.abs(e.deltaX),Math.abs(e.deltaY));
-    if(lock&&now-lockAt>220&&mag>6&&mag>lastMag*1.8){lock=0;acc=0} // luncuran sisa selalu melemah; menguat lagi berarti geseran baru
-    lastMag=mag;
+    // Satu geseran = satu halaman: kunci baru dibuka setelah trackpad diam 250 ms (tebakan 'geseran baru' dihapus: saat halaman
+    // baru digambar, peristiwa trackpad tertahan lalu datang menumpuk dan terbaca sebagai geseran kedua).
+
     clearTimeout(idle);idle=setTimeout(()=>{gestEnd=Date.now();acc=0;if(sw)swEnd()},90);
     // setelah pindah halaman: kunci sampai trackpad benar-benar diam 350 ms (luncuran sisa geseran cepat tidak memindah halaman lagi)
-    clearTimeout(unlockT);if(lock)unlockT=setTimeout(()=>{lock=0},300);
+    clearTimeout(unlockT);if(lock)unlockT=setTimeout(()=>{lock=0},250);
     if(horiz||sw){ // geser samping: halaman mengikuti jari
       if(lock)return;
       if(!sw){const d=pgOf();if(!d)return;sw={d,dx:0,vel:0,t:now}}
       const step=-e.deltaX;sw.vel=step/Math.max(8,now-sw.t);sw.t=now;sw.dx=Math.max(-sw.d.offsetWidth,Math.min(sw.d.offsetWidth,sw.dx+step));
       setX(sw.d,sw.dx,1-Math.min(.5,Math.abs(sw.dx)/sw.d.offsetWidth*0.6));
       // sudah cukup jauh: langsung pindah tanpa menunggu jari berhenti; sisa gerakan diabaikan
-      if(Math.abs(sw.dx)>sw.d.offsetWidth*0.16){lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300);swEnd()}return}
+      if(Math.abs(sw.dx)>sw.d.offsetWidth*0.16){lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250);swEnd()}return}
     // roda / geser atas-bawah: satu gerakan = satu halaman
     if(lock)return;acc+=e.deltaY;
-    if(Math.abs(acc)>70){pageStep(acc>0?1:-1);acc=0;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300)}},{passive:false});
+    if(Math.abs(acc)>70){pageStep(acc>0?1:-1);acc=0;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250)}},{passive:false});
   let t0=null;
   v.addEventListener('touchstart',e=>{if(!isPaged())return;const pen=[...e.touches].some(t=>t.touchType==='stylus');
     const drawing=e.touches.length===1&&(pen||(document.body.classList.contains('fdraw')&&e.target.tagName==='CANVAS'));
@@ -1230,7 +1246,7 @@ setInterval(updMini,500);
   ['pointerdown','pointermove'].forEach(ev=>m.addEventListener(ev,wake));wake()})();
 
 // ---------- Mac: ingat ukuran & posisi jendela aplikasi ----------
-setTimeout(()=>{if(ONLINE||PRES)return;if(window.locationbar.visible&&!matchMedia('(display-mode: standalone)').matches)return; // hanya jendela aplikasi, bukan tab Chrome biasa
+setTimeout(()=>{if(ONLINE||PRES||WIN2)return;if(window.locationbar.visible&&!matchMedia('(display-mode: standalone)').matches)return; // hanya jendela aplikasi, bukan tab Chrome biasa
   if(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1)return;
   const cur=()=>({w:outerWidth,h:outerHeight,x:screenX,y:screenY});let last=JSON.stringify(cur());
   fetch('/api/win').then(r=>r.json()).then(d=>{if(d&&d.w>300&&(Math.abs(d.w-outerWidth)>20||Math.abs(d.h-outerHeight)>20)){try{moveTo(d.x,d.y);resizeTo(d.w,d.h)}catch(e){}}}).catch(()=>{});
@@ -1250,6 +1266,26 @@ $('#btncrop').onclick=async()=>{if(!pdf)return;const nx={n:'a',a:'b',b:'n'}[CMOD
 (()=>{const set=()=>{const h=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.setProperty('--apph',Math.round(h)+'px')};
   set();addEventListener('resize',set);window.visualViewport&&visualViewport.addEventListener('resize',set);
   addEventListener('orientationchange',()=>[80,300,700].forEach(ms=>setTimeout(()=>{set();if(ms===700&&pdf&&$('#view').style.display==='block'&&!PRES){if(document.body.classList.contains('psbon')&&!wantPsb())closePanel();refit()}},ms)))})();
+
+// ---------- jendela baru (Mac) & buka PDF terakhir ----------
+function startView(){const p=load();
+  const want=WIN2?(QS.get('fid')?{fid:QS.get('fid'),name:QS.get('name')||'PDF'}:null):(()=>{let l='';try{l=localStorage.getItem('coretpdf_last')||''}catch(e){}if(!l)return null;
+    const t=TABS.find(x=>x.fid===l);return t?{fid:t.fid,name:t.name}:null})();
+  if(want){const i=TABS.findIndex(t=>t.fid===want.fid);
+    if(WIN2&&i<0){TABS.push({fid:want.fid,name:want.name,page:+QS.get('page')||undefined,book:QS.get('book')||undefined});saveTabs()}
+    Promise.resolve(p).finally(()=>openTab(want.fid,want.name))}
+  return p}
+function openWindow(t,x,y){const w=Math.max(480,outerWidth),h=Math.max(600,outerHeight);
+  const u=new URL(location.href);u.search='';u.searchParams.set('win',Date.now().toString(36));u.searchParams.set('fid',t.fid);u.searchParams.set('name',t.name);
+  if(t.page)u.searchParams.set('page',t.page);if(t.book)u.searchParams.set('book',t.book);
+  const L=x!=null?Math.max(0,x-120):screenX+40,T=y!=null?Math.max(0,y-20):screenY+40;
+  const nw=window.open(u.toString(),'_blank',`popup,width=${w},height=${h},left=${L},top=${T}`);if(!nw)st('Jendela baru diblokir browser');return nw}
+function tabToWindow(i,x,y){const t=TABS[i];if(!t)return;if(i===ACT)tabSnap();const c=Object.assign({},TABS[i]);
+  if(openWindow(c,x,y)&&TABS.length>1)closeTab(i)}
+function ctxMenu(ev,items){let m=$('#ctxm');if(!m){m=document.createElement('div');m.id='ctxm';document.body.append(m);
+    addEventListener('pointerdown',e=>{if(!e.target.closest('#ctxm'))m.style.display='none'},true);addEventListener('keydown',e=>{if(e.key==='Escape')m.style.display='none'})}
+  m.innerHTML='';items.forEach(([lb,fn])=>{const b=document.createElement('button');b.textContent=lb;b.onclick=()=>{m.style.display='none';fn()};m.append(b)});
+  m.style.display='flex';m.style.left=Math.min(ev.clientX,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(ev.clientY,innerHeight-m.offsetHeight-6)+'px'}
 
 addEventListener('load',()=>{if('serviceWorker'in navigator&&!PRES)navigator.serviceWorker.register('sw.js').catch(()=>{})});
 // ---------- judul dokumen (HP): nama PDF + peserta + halaman; ketuk = pilih peserta ----------
@@ -1529,14 +1565,14 @@ const A=!ONLINE?{
     return pdfjsLib.getDocument({range:t,length:size,rangeChunkSize:262144,disableAutoFetch:true}).promise},
 };
 async function boot(){
-  if(!ONLINE){PRES?presInit():load();return}
+  if(!ONLINE){PRES?presInit():startView();return}
   if(CLIENT_ID.startsWith('GANTI')){showGate('Client ID belum dipasang.');$('#gateBtn').style.display='none';return}
   showGate('Memuat…');
   loadScript('https://accounts.google.com/gsi/client').catch(()=>showGate('Gagal memuat login Google. Periksa internet lalu muat ulang.'));
   await new Promise(r=>{const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearInterval(t);r()}},100)});
   gInit();
   await token(PRES?'Layar Presentasi: masuk dulu dengan akun Google selasarquranid.':'Masuk dengan akun Google selasarquranid untuk membuka PDF dari Drive.');
-  PRES?presInit():load();
+  PRES?presInit():startView();
 }
 
 boot();
