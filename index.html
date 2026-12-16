@@ -214,7 +214,7 @@ body.psbon #view{margin-left:190px}
 body.psbon #panel .top{flex-wrap:nowrap;justify-content:space-between}body.psbon #panel .top>span{display:none}body.psbon #panel .tabs{order:0;width:auto;margin:0}body.psbon #panel .tabs button{padding:4px 7px}body.psbon #panel .top button{padding:4px 6px}body.psbon .ic{width:17px;height:17px}
 .fsort{width:100%;flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);justify-content:center}.fsort button{padding:4px 12px;font-size:13px}.fsort button.on{background:var(--brand);color:#fff;border-color:var(--brand)}body.psbon .fsort{flex-wrap:wrap;flex-basis:auto;flex:none}body.psbon .fsort span{display:none}
 .fgrp{width:100%;flex-basis:100%;font-size:13px;font-weight:700;color:var(--ink2);padding:6px 4px 0;border-bottom:1px solid var(--line)}body.psbon .fgrp{flex:none;width:140px;font-size:12px}
-#pgnav{display:none;position:fixed;bottom:18px;right:18px;z-index:22;gap:8px}body.paged-on #pgnav{display:flex}#pgnav button{width:46px;height:46px;border-radius:50%;font-size:26px;line-height:1;background:#fffffff0;box-shadow:0 3px 12px #0003;padding:0}
+#pgnav{display:none;position:fixed;bottom:18px;right:18px;z-index:22;gap:8px}body.paged-on #pgnav{display:none}#pgnav button{width:46px;height:46px;border-radius:50%;font-size:26px;line-height:1;background:#fffffff0;box-shadow:0 3px 12px #0003;padding:0}
 body.presenting #pgnav{right:calc(var(--ppw,300px) + 18px)}body.pphidden #pgnav{right:18px}
 
 #mini{display:none;position:fixed;left:10px;bottom:10px;z-index:45;gap:2px;padding:4px;background:#ffffffe6;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #0002;align-items:center}
@@ -1169,9 +1169,37 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
   const stepA=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);v.scrollTop=from+(to-from)*e;if(k<1)pageStep._r=requestAnimationFrame(stepA)};
   pageStep._r=requestAnimationFrame(stepA);pageStep._t=setTimeout(()=>{v.scrollTop=to},D+80)}
 (()=>{const v=$('#view');let acc=0,lock=0;
+  // Trackpad Mac: geser kiri/kanan = halaman ikut jari, lepas = pindah dengan efek geser (seperti aplikasi Al Quran).
+  // Satu gerakan = paling banyak satu halaman (sisa luncuran trackpad diabaikan).
+  let sw=null,idle=0,gestEnd=0,unlockT=0,lockAt=0,lastMag=0;
+  const pgOf=()=>pgEl[curPage];
+  const setX=(d,x,o)=>{if(!d)return;d.style.transition='none';d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o};
+  const anim=(d,x,o,ms)=>new Promise(r=>{if(!d)return r();d.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1),opacity ${ms}ms`;d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o;setTimeout(r,ms)});
+  async function swEnd(){const g=sw;sw=null;if(!g)return;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300);const d=g.d,w=d.offsetWidth||600,dx=g.dx,v2=g.vel;
+    const go=Math.abs(dx)>w*0.10||(Math.abs(dx)>w*0.04&&Math.abs(v2)>0.4);
+    const dir=dx>0?1:-1; // jari ke kanan = halaman berikutnya (mushaf dibuka ke kiri)
+    const els=[...v.children].filter(x=>x.classList.contains('pg')),i=els.indexOf(d),t=els[i+dir];
+    if(!go||!t){await anim(d,0,null,180);setX(d,0);return}
+    await anim(d,dir*w*1.05,.25,110);setX(d,0);
+    const to=t.offsetTop-Math.max(0,(v.clientHeight-t.offsetHeight)/2);v.scrollTop=to;
+    setX(t,-dir*w*0.25,.4);await new Promise(r=>requestAnimationFrame(r));await anim(t,0,1,150);setX(t,0)}
   v.addEventListener('wheel',e=>{if(!isPaged()||e.ctrlKey||e.metaKey)return;e.preventDefault();
-    if(Date.now()<lock)return;acc+=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:-e.deltaX;
-    if(Math.abs(acc)>40){pageStep(acc>0?1:-1);acc=0;lock=Date.now()+450}},{passive:false});
+    const now=Date.now(),horiz=Math.abs(e.deltaX)>Math.abs(e.deltaY),mag=Math.max(Math.abs(e.deltaX),Math.abs(e.deltaY));
+    if(lock&&now-lockAt>220&&mag>6&&mag>lastMag*1.8){lock=0;acc=0} // luncuran sisa selalu melemah; menguat lagi berarti geseran baru
+    lastMag=mag;
+    clearTimeout(idle);idle=setTimeout(()=>{gestEnd=Date.now();acc=0;if(sw)swEnd()},90);
+    // setelah pindah halaman: kunci sampai trackpad benar-benar diam 350 ms (luncuran sisa geseran cepat tidak memindah halaman lagi)
+    clearTimeout(unlockT);if(lock)unlockT=setTimeout(()=>{lock=0},300);
+    if(horiz||sw){ // geser samping: halaman mengikuti jari
+      if(lock)return;
+      if(!sw){const d=pgOf();if(!d)return;sw={d,dx:0,vel:0,t:now}}
+      const step=-e.deltaX;sw.vel=step/Math.max(8,now-sw.t);sw.t=now;sw.dx=Math.max(-sw.d.offsetWidth,Math.min(sw.d.offsetWidth,sw.dx+step));
+      setX(sw.d,sw.dx,1-Math.min(.5,Math.abs(sw.dx)/sw.d.offsetWidth*0.6));
+      // sudah cukup jauh: langsung pindah tanpa menunggu jari berhenti; sisa gerakan diabaikan
+      if(Math.abs(sw.dx)>sw.d.offsetWidth*0.16){lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300);swEnd()}return}
+    // roda / geser atas-bawah: satu gerakan = satu halaman
+    if(lock)return;acc+=e.deltaY;
+    if(Math.abs(acc)>70){pageStep(acc>0?1:-1);acc=0;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},300)}},{passive:false});
   let t0=null;
   v.addEventListener('touchstart',e=>{if(!isPaged())return;const pen=[...e.touches].some(t=>t.touchType==='stylus');
     const drawing=e.touches.length===1&&(pen||(document.body.classList.contains('fdraw')&&e.target.tagName==='CANVAS'));
