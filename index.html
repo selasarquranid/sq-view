@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#2b2d31;color:#eee;height:100vh;display:flex;flex-direction:column}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#2b2d31;color:#eee;height:100vh;height:100dvh;display:flex;flex-direction:column}
 #bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#1e1f22;flex-wrap:wrap;z-index:10}
 button,input,select{font:inherit}button{background:#3a3d44;color:#eee;border:0;border-radius:8px;padding:7px 11px;cursor:pointer}
 button.on{background:#2f7df6}button.pri{background:#2f7df6}
@@ -668,7 +668,6 @@ function bind(d){
       if(JSON.stringify(after)!==erasing.before){undoS.push({n:d._n,a:'snap',before:JSON.parse(erasing.before),after:JSON.parse(JSON.stringify(after))});redoS.length=0}
       erasing=null;return}
     if(cur&&cur._g!==TP.gen){cur=null;redraw(d);return}
-    if(cur&&tapMode()&&Date.now()-cur._t<300){const a=cur.p[0],z=cur.p[cur.p.length-1];if(Math.hypot(z[0]-a[0],z[1]-a[1])*W(d)<6){cur=null;redraw(d);castDraw(d._n);tapToggle();return}}
     if(cur){(data.pages[d._n]=data.pages[d._n]||[]).push(cur);undoS.push({n:d._n,a:'add',s:cur});redoS.length=0;cur=null;straight=false;redraw(d);castDraw(d._n);touch()}};
   k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);
 }
@@ -768,7 +767,7 @@ $('#clrpg').onclick=()=>{const n=curPage,l=data.pages[n]||[];if(!l.length){st('H
   undoS.push({n,a:'snap',before:JSON.parse(JSON.stringify(l)),after:[]});redoS.length=0;data.pages[n]=[];pages[n]&&redraw(pages[n]);castDraw(n);touch()};
 
 // ---------- layar penuh di jendela browser ----------
-function setClean(on){document.body.classList.toggle('clean',on);document.body.classList.remove('peek');$('#btnclean').classList.toggle('on',on);if(on)closePanel();if(typeof refit==='function')refit()}
+function setClean(on){document.body.classList.toggle('clean',on);if(on){const m=$('#mini');m&&m.classList.add('fold')}document.body.classList.remove('peek');$('#btnclean').classList.toggle('on',on);if(on)closePanel();if(typeof refit==='function')refit()}
 $('#btnclean').onclick=()=>setClean(!document.body.classList.contains('clean'));
 $('#fab').onclick=()=>document.body.classList.toggle('peek');
 let peekHover=false;
@@ -778,7 +777,7 @@ addEventListener('mousemove',e=>{if(!document.body.classList.contains('clean'))r
   else if(peekHover&&e.clientY>h+30&&$('#jump').style.display!=='flex'){document.body.classList.remove('peek');peekHover=false}});
 const PHONE_LAND=matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
 // sekali ketuk halaman: iPhone miring = layar penuh <-> toolbar; layar penuh (laptop/iPad) = toolbar muncul/sembunyi
-// sekali ketuk/klik halaman (di semua perangkat) = layar penuh <-> toolbar
+// sekali ketuk/klik halaman = layar penuh <-> toolbar, HANYA saat tidak menulis (alat Geser / mode baca / jari tidak menulis); saat menulis ketukan = titik
 function tapToggle(){if(PRES||$('#view').style.display!=='block')return false;peekHover=false;setClean(!document.body.classList.contains('clean'));return true}
 const tapMode=()=>!PRES&&$('#jump').style.display!=='flex';
 // ketukan tanpa alat tulis (Geser, atau jari saat jari tidak menulis)
@@ -1126,9 +1125,8 @@ $('#btnwho').onclick=()=>{tabSnap();saveAll();showPick()};
 
 // ---------- cara baca: scroll atau per halaman ----------
 let RMODE=(()=>{try{return localStorage.getItem('coretpdf_rmode')||'scroll'}catch(e){return 'scroll'}})();
-function fitScale(p1){if(CMODE!=='n'&&PHONE_LAND.matches){const b=cbox(typeof curPage==='number'?curPage:1);return Math.max(.3,Math.min(4,($('#view').clientWidth-8)/(p1.width*(b[2]-b[0]))))}
-  if(CMODE!=='n'){const v=$('#view'),b=cbox(typeof curPage==='number'?curPage:1),w=p1.width*(b[2]-b[0]),h=p1.height*(b[3]-b[1]),pad=document.body.classList.contains('clean')?6:16;return Math.max(.3,Math.min(4,(v.clientWidth-pad)/w,(v.clientHeight-pad)/h))}
-  const v=$('#view'),narrow=v.clientWidth<700||matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)').matches;
+function fitScale(p1){if(CMODE!=='n'){const v=$('#view'),b=cbox(typeof curPage==='number'?curPage:1),w=p1.width*(b[2]-b[0]),h=p1.height*(b[3]-b[1]),pad=document.body.classList.contains('clean')?6:16;return Math.max(.3,Math.min(4,(v.clientWidth-pad)/w,(v.clientHeight-pad)/h))}
+  const v=$('#view'),narrow=v.clientWidth<700&&v.clientWidth<v.clientHeight;
   if(RMODE==='page')return Math.max(.3,Math.min(3,(v.clientWidth-(narrow?12:30))/p1.width,(v.clientHeight-(narrow?16:28))/p1.height));
   return Math.max(.3,Math.min(3,narrow?(v.clientWidth-12)/p1.width:Math.min((v.clientWidth-30)/p1.width,(v.clientHeight-28)/p1.height)))}
 function applyRmode(){$('#view').classList.toggle('paged',RMODE==='page');$('#view').classList.remove('zoomed');const b=$('#btnmode');
@@ -1197,6 +1195,11 @@ $('#btncrop').onclick=async()=>{if(!pdf)return;const nx={n:'a',a:'b',b:'n'}[CMOD
   try{if(nx!=='n')await ensureCrop()}catch(e){st('Gagal: '+e.message);return}
   CMODE=nx;meta.cview=nx;saveMeta();updCropBtn();st(CNAME[nx]);const keep=curPage;
   const p1=(await pdf.getPage(typeof keep==='number'?keep:1)).getViewport({scale:1});scale=fitScale(p1);$('#view').classList.remove('zoomed');buildPages(keep);setTimeout(()=>castView(true),600)};
+
+// ---------- layar diputar / jendela diubah: halaman disesuaikan ulang ----------
+(()=>{let sz=[innerWidth,innerHeight],t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{
+  if(PRES||!pdf||$('#view').style.display!=='block')return;if(Math.abs(innerWidth-sz[0])<40&&Math.abs(innerHeight-sz[1])<60)return;sz=[innerWidth,innerHeight];
+  if(document.body.classList.contains('psbon')&&!wantPsb()){closePanel()}refit()},250)})})();
 
 addEventListener('load',()=>{if('serviceWorker'in navigator&&!PRES)navigator.serviceWorker.register('sw.js').catch(()=>{})});
 // ---------- judul dokumen (HP): nama PDF + peserta + halaman; ketuk = pilih peserta ----------
