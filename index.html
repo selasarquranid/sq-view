@@ -1139,7 +1139,10 @@ $('#btnwho').onclick=()=>{tabSnap();saveAll();showPick()};
 
 // ---------- cara baca: scroll atau per halaman ----------
 let RMODE=(()=>{try{return localStorage.getItem('coretpdf_rmode')||'scroll'}catch(e){return 'scroll'}})();
-function fitScale(p1){if(CMODE!=='n'){const v=$('#view'),b=cbox(typeof curPage==='number'?curPage:1),w=p1.width*(b[2]-b[0]),h=p1.height*(b[3]-b[1]),pad=document.body.classList.contains('clean')?6:16;return Math.max(.3,Math.min(4,(v.clientWidth-pad)/w,(v.clientHeight-pad)/h))}
+function fitScale(p1){
+  // iPhone miring: pas LEBAR (huruf besar, halaman digulir) — keputusan Faiz 16 Des 2026
+  if(typeof PHONE_LAND!=='undefined'&&PHONE_LAND.matches){const b=cbox(typeof curPage==='number'?curPage:1);return Math.max(.3,Math.min(4,($('#view').clientWidth-8)/(p1.width*(b[2]-b[0]))))}
+  if(CMODE!=='n'){const v=$('#view'),b=cbox(typeof curPage==='number'?curPage:1),w=p1.width*(b[2]-b[0]),h=p1.height*(b[3]-b[1]),pad=document.body.classList.contains('clean')?6:16;return Math.max(.3,Math.min(4,(v.clientWidth-pad)/w,(v.clientHeight-pad)/h))}
   const v=$('#view'),narrow=v.clientWidth<700&&v.clientWidth<v.clientHeight;
   if(RMODE==='page')return Math.max(.3,Math.min(3,(v.clientWidth-(narrow?12:30))/p1.width,(v.clientHeight-(narrow?16:28))/p1.height));
   return Math.max(.3,Math.min(3,narrow?(v.clientWidth-12)/p1.width:Math.min((v.clientWidth-30)/p1.width,(v.clientHeight-28)/p1.height)))}
