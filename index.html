@@ -871,7 +871,7 @@ const tapMode=()=>!PRES&&$('#jump').style.display!=='flex';
 (()=>{const v=$('#view');let t=null;
   v.addEventListener('pointerdown',e=>{t=e.isPrimary?{x:e.clientX,y:e.clientY,time:Date.now(),pt:e.pointerType}:null},true);
   v.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>8)t=null},true);
-  v.addEventListener('pointerup',e=>{const k=t;t=null;if(!k||!tapMode()||Date.now()-k.time>300)return;
+  v.addEventListener('pointerup',e=>{const k=t;t=null;if(!k||!tapMode()||Date.now()-k.time>300)return;if(TP.multi||Date.now()-(TP.mEnd||0)<350)return;
     const writing=tool!=='hand'&&(k.pt!=='touch'||document.body.classList.contains('fdraw'));if(writing)return; // ditangani oleh goresan (lihat bind)
     if(tool==='pin')return;
     if(['ptr','txt','sel','er'].includes(tool)&&k.pt!=='touch')return;
@@ -1113,7 +1113,7 @@ $('#fmode').onchange=e=>{FMODE=e.target.value;try{localStorage.setItem('coretpdf
   v.addEventListener('pointerdown',e=>{
     if(e.pointerType==='pen'&&!penSeen){penSeen=true;try{localStorage.setItem('coretpdf_pen','1')}catch(x){};updFdraw()}
     if(e.pointerType==='touch'){TP.ids.add(e.pointerId);if(TP.ids.size>1&&!TP.multi){TP.multi=true;TP.gen++}}},true);
-  const up=e=>{if(e.pointerType==='touch'){TP.ids.delete(e.pointerId);if(!TP.ids.size)TP.multi=false}};
+  const up=e=>{if(e.pointerType==='touch'){TP.ids.delete(e.pointerId);if(!TP.ids.size&&TP.multi){TP.multi=false;TP.mEnd=Date.now()}}};
   v.addEventListener('pointerup',up,true);v.addEventListener('pointercancel',up,true);
   // dua jari: geser & cubit zoom (dibuat sendiri karena geser bawaan dimatikan saat jari menulis)
   let g=null,f=1;const live=()=>{for(const d of v.children){d.style.transformOrigin='top center';d.style.transform=f===1?'':`scale(${f})`}};
@@ -1126,6 +1126,21 @@ $('#fmode').onchange=e=>{FMODE=e.target.value;try{localStorage.setItem('coretpdf
     if(!isPaged()){v.scrollLeft-=m[0]-g.m[0];v.scrollTop-=m[1]-g.m[1]}g.m=m;
     f=Math.min(5/scale,Math.max(.4/scale,dist(e.touches)/g.d));live()},{passive:false});
   v.addEventListener('touchend',e=>{if(!g||e.touches.length>=2)return;g=null;const k=f;f=1;live();if(Math.abs(k-1)>.06)zoom(k)});
+  // ketuk dua kali dengan dua jari = urungkan; tiga jari = ulangi (iPad/iPhone)
+  let t2=null,last2=0,lastN=0;
+  v.addEventListener('touchstart',e=>{const n=e.touches.length,now=Date.now();
+    if(!t2||(n===1&&!e.changedTouches.length))t2=null;
+    if(!t2)t2={t:now,p:{},n:0};
+    if(n>3||now-t2.t>250&&n>t2.n&&t2.n>0){t2=null;return}
+    for(const x of e.touches)if(!t2.p[x.identifier])t2.p[x.identifier]=[x.clientX,x.clientY];t2.n=Math.max(t2.n,n)},{capture:true,passive:true});
+  v.addEventListener('touchmove',e=>{if(!t2)return;for(const x of e.touches){const q=t2.p[x.identifier];if(q&&Math.hypot(x.clientX-q[0],x.clientY-q[1])>20){t2=null;return}}},{capture:true,passive:true});
+  v.addEventListener('touchcancel',()=>{t2=null},{capture:true,passive:true});
+  v.addEventListener('touchend',e=>{if(!t2||e.touches.length)return;const k=t2;t2=null;const now=Date.now();
+    if(k.n<2||now-k.t>400)return;
+    if(now-last2<600&&lastN===k.n){last2=0;
+      if(k.n===2){const b=undoS.length;undo();st(b?'↶ Diurungkan':'Tidak ada yang bisa diurungkan')}
+      else{const b=redoS.length;redo();st(b?'↷ Diulangi':'Tidak ada yang bisa diulangi')}}
+    else{last2=now;lastN=k.n}},{capture:true,passive:true});
 })();
 updFdraw();
 
