@@ -464,16 +464,18 @@ $('#home').onclick=()=>{if(!WIN2)try{localStorage.setItem('coretpdf_last','')}ca
 
 // ---------- buka PDF & pilih peserta ----------
 const MCACHE=new Map(),DCACHE=new Map(); // meta & coretan tab yang pernah dibuka (agar pindah tab seketika)
-const DOCS=new Map(); // dokumen PDF yang sedang terbuka di tab (maks. 4 di memori)
+const DOCS=new Map(); // dokumen PDF di memori: yang sedang dilihat + 1 sebelumnya (hemat memori); tab lain dimuat ulang saat dibuka
 function getDoc(id){if(DOCS.has(id)){const d=DOCS.get(id);DOCS.delete(id);DOCS.set(id,d);return d}
   const d=A.doc(id);d.catch(()=>DOCS.delete(id));DOCS.set(id,d);
-  while(DOCS.size>4){const [k,v]=DOCS.entries().next().value;if(TABS.some(t=>t.fid===k)&&DOCS.size<=6)break;DOCS.delete(k);v.then(x=>x.destroy()).catch(()=>{})}
+  while(DOCS.size>2){const [k,v]=DOCS.entries().next().value;DOCS.delete(k);v.then(x=>x.destroy()).catch(()=>{})}
+  for(const [k,v] of DOCS)if(k!==id)v.then(x=>{try{x.cleanup()}catch(e){}}).catch(()=>{}); // dokumen sebelumnya: buang data olahan, simpan berkasnya
   return d}
 async function openPdf(id,name,bookId,tabState){
   if(!WIN2&&!PRES)try{localStorage.setItem('coretpdf_last',id)}catch(e){}
   loadSet().then(()=>{SET.recent=[{id,name},...(SET.recent||[]).filter(x=>x.id!==id)].slice(0,4);saveSet()}).catch(()=>{});
   st('Membuka…');hideDet();fid=id;fname=name.replace(/(\.pdf)+$/i,'');pdf=null;
-  ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);$('#view').innerHTML='<div class="loading">Membuka…</div>';if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
+  ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);freeCv($('#view'));$('#view').innerHTML='<div class="loading">Membuka…</div>';if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
+  if(thumbFid!==id){thumbCache.clear();thumbFid=id}
   docP=getDoc(id);
   docP.then(d=>{if(fid===id)pdf=d}).catch(e=>st('Gagal membuka PDF: '+e.message));
   const m=MCACHE.get(id)||await A.get(metaName());
@@ -596,12 +598,12 @@ const CNAME={n:'Biasa',a:'Pas ke isi',b:'Fokus teks'};
 function updCropBtn(){const b=$('#btncrop');if(!b)return;b.title='Ukuran tampilan: '+CNAME[CMODE]+' (ketuk untuk ganti)';b.classList.toggle('on',CMODE!=='n');$('#cropb').textContent=CMODE==='n'?'':CMODE==='a'?'1':'2'}
 const extras=()=>data.extra||(data.extra=[]);
 function buildPages(goto){
-  const v=$('#view');v.innerHTML='';Object.keys(pages).forEach(k=>delete pages[k]);Object.keys(pgEl).forEach(k=>delete pgEl[k]);
+  const v=$('#view');freeCv(v);v.innerHTML='';Object.keys(pages).forEach(k=>delete pages[k]);Object.keys(pgEl).forEach(k=>delete pgEl[k]);
   io&&io.disconnect();ioVis&&ioVis.disconnect();
   (async()=>{
     const p0=await pdf.getPage(Math.min(typeof goto==='number'?goto:curPage||1,pdf.numPages)),vp0=p0.getViewport({scale});blankVp={width:vp0.width,height:vp0.height};
     io=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;
-        if(e.isIntersecting){if(!d._r)render(d)}else if(d._r&&d._r!==2)unrender(d)}),{root:v,rootMargin:'1200px 0px'});
+        if(e.isIntersecting){if(!d._r)render(d)}else if(d._r&&d._r!==2)unrender(d)}),{root:v,rootMargin:'700px 0px'});
     const ratio={};
     ioVis={observe(){},disconnect(){}}; // diganti pemantau scroll: halaman di tengah layar
     const frag=document.createDocumentFragment(),mk=n=>{const d=document.createElement('div');d.className='pg'+(typeof n==='string'?' blank':'');
@@ -625,14 +627,20 @@ async function render(d){
   const cb=blank?[0,0,1,1]:cbox(d._n);d._cb=cb;d.style.width=vp.width*(cb[2]-cb[0])+'px';d.style.height=vp.height*(cb[3]-cb[1])+'px';d.style.overflow=CMODE!=='n'?'hidden':'';
   const mk=()=>{const c=document.createElement('canvas');c.width=vp.width*dpr;c.height=vp.height*dpr;c.style.width=vp.width+'px';c.style.height=vp.height+'px';c.style.left=-cb[0]*vp.width+'px';c.style.top=-cb[1]*vp.height+'px';return c};
   if(!blank){const c=mk();d.append(c);
-    try{await p.render({canvasContext:c.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,0,0]}).promise}catch(e){}
+    d.dataset.busy=1;try{await p.render({canvasContext:c.getContext('2d'),viewport:vp,transform:[dpr,0,0,dpr,0,0]}).promise}catch(e){}delete d.dataset.busy;idleClean();
     if(!d._r){c.remove();return}}
   else{const L=document.createElement('div');L.className='lbl';L.innerHTML='Halaman catatan <button title="Hapus halaman catatan ini">✕ hapus</button>';
     L.querySelector('button').onclick=e=>{e.stopPropagation();delBlank(d._n)};L.onpointerdown=e=>e.stopPropagation();d.append(L)}
-  const k=mk();k.style.touchAction='pan-x pan-y pinch-zoom';d.append(k);d._k=k;d._dpr=dpr;pages[d._n]=d;
+  const k=mk();d._kw=k.width;d._kh=k.height;k.width=k.height=0; // lapisan coretan baru diberi memori saat ada coretan
+  k.style.touchAction='pan-x pan-y pinch-zoom';d.append(k);d._k=k;d._dpr=dpr;pages[d._n]=d;
   bind(d);redraw(d);pinDraw(d);if(d._n===curPage)castView();
 }
-function unrender(d){d._r=0;d.innerHTML='';d._k=null;delete pages[d._n]}
+// saat diam 4 detik: buang data olahan PDF yang tersimpan (dibuat lagi bila perlu)
+let idleCln=0;function idleClean(){clearTimeout(idleCln);idleCln=setTimeout(()=>{if(!pdf||document.querySelector('.pg[data-busy]'))return;try{pdf.cleanup()}catch(e){}},4000)}
+$('#view').addEventListener('scroll',idleClean,{passive:true});
+function freeCv(el){if(!el)return;el.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0})}
+function unrender(d){d._r=0;freeCv(d);d.innerHTML='';d._k=null;delete pages[d._n];
+  if(pdf&&typeof d._n==='number'){const P=pdf;P.getPage(d._n).then(p=>{if(!pages[d._n]&&P===pdf)try{p.cleanup()}catch(e){}}).catch(()=>{})}}
 // ---------- halaman catatan kosong (khusus peserta ini) ----------
 function addBlank(){const id='x'+Date.now().toString(36);extras().push({id,after:curPage});touch();buildPages(curPage);
   setTimeout(()=>{gotoPage(id);st('Halaman catatan ditambahkan')},300)}
@@ -720,6 +728,8 @@ function strokeOne(g,s,d){
   g.restore();
 }
 function redraw(d,extra){if(!d._k)return;
+  const need=extra||(data.pages[d._n]||[]).length||SEL.d===d||(typeof PT!=='undefined'&&PT.d===d),k=d._k;
+  if(need&&!k.width&&d._kw){k.width=d._kw;k.height=d._kh}else if(!need&&k.width){k.width=k.height=0;return}else if(!need)return;
   const g=d._k.getContext('2d');g.setTransform(d._dpr,0,0,d._dpr,0,0);g.clearRect(0,0,d._k.width,d._k.height);
   (data.pages[d._n]||[]).forEach(s=>strokeOne(g,s,d));if(extra){strokeOne(g,extra,d);castDraw(d._n,extra)}
   if(SEL.d===d&&SEL.it)drawSelBox(g,SEL.it,W(d));
@@ -937,7 +947,7 @@ function addRib(d){const b=document.createElement('button');const on=favs().incl
     b.classList.toggle('on',i<0);saveMeta();st(i<0?`${label(d._n)} ditandai favorit`:'Tanda favorit dilepas')};d.append(b)}
 
 // ---------- panel halaman: Halaman / Favorit / Daftar Isi ----------
-const thumbCache=new Map();let thumbQ2=[],thumbBusy2=false,pio=null,ptab='all';
+const thumbCache=new Map();var thumbFid=null;let thumbQ2=[],thumbBusy2=false,pio=null,ptab='all';
 function openPanel(tab){$('#panel').style.display='flex';if(document.body.classList.contains('psb')){document.body.classList.add('psbon');psbPlace();refit()}setPTab(tab||ptab)}
 function closePanel(){const was=$('#panel').style.display==='flex'&&document.body.classList.contains('psb');$('#panel').style.display='none';pio&&pio.disconnect();thumbQ2=[];document.body.classList.remove('psbon');if(was)refit()}
 $('#btnpanel').onclick=()=>{if(document.body.classList.contains('psb')&&$('#panel').style.display==='flex')closePanel();else openPanel()};$('#pclose').onclick=closePanel;
@@ -978,7 +988,7 @@ async function runThumb2(){if(thumbBusy2)return;thumbBusy2=true;
       const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const g=c.getContext('2d');
       await pg.render({canvasContext:g,viewport:vp}).promise;
       const fake={_vp:vp};(data.pages[n]||[]).forEach(s=>strokeOne(g,s,fake));
-      const u=c.toDataURL('image/jpeg',.7);thumbCache.set(n,u);el.style.backgroundImage=`url(${u})`}catch(e){}}
+      const u=c.toDataURL('image/jpeg',.7);thumbCache.set(n,u);if(thumbCache.size>150)thumbCache.delete(thumbCache.keys().next().value);c.width=c.height=0;el.style.backgroundImage=`url(${u})`}catch(e){}}
   thumbBusy2=false}
 
 // ---------- toolbar ringkas: popover warna/ukuran & lainnya, favorit halaman ----------
