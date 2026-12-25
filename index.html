@@ -151,6 +151,7 @@ body.readmode #tools .gtools,body.readmode #tools .gundo,body.readmode #btnstyle
 #btnedit.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(max-width:640px){#btnedit{order:-4}}
 #view.paged{overflow:hidden}#view.paged.zoomed{overflow:auto}
+@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){#view.paged{overflow-x:hidden;overflow-y:auto;scroll-snap-type:none}}
 #folders{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#folders:empty{display:none}
 .fchip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px 8px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2)}
 .fchip:hover{background:#FFF3E1;border-color:#F0DFC4}.fchip .ic{color:var(--brand-deep)}
@@ -430,7 +431,7 @@ function show(which){for(const k of ['lib','pick','view'])$('#'+k).style.display
 async function load(folder='',q=''){
   curFolder=folder;$('#list').textContent='Memuat…';
   const r=await A.list(folder,q);lastList=r;
-  if(r.error){$('#list').textContent='Gagal: '+r.error;return}
+  if(r.error){$('#list').innerHTML='<div style="color:var(--muted);font-size:14px;line-height:1.6">Daftar PDF belum bisa dimuat. Periksa internet, lalu ketuk <b>Coba lagi</b>.<br><small>('+esc(r.error)+')</small><br><button class="pill" style="margin-top:8px" onclick="load(curFolder,$(\'#q\').value)">Coba lagi</button></div>';return}
   const up=r.parent===r.root?'':r.parent;
   $('#crumb').innerHTML=r.parent?`<div class="it" onclick="load('${up}')">⬅︎ Kembali &nbsp;·&nbsp; <b>${esc(r.name||'')}</b></div>`:'';
   await loadSet();
@@ -442,14 +443,22 @@ async function load(folder='',q=''){
     SET.favPdf.forEach(i=>F.append(card({id:i.id,name:i.name,mimeType:'application/pdf'})));$('#favs').append(F,Object.assign(document.createElement('h3'),{textContent:'SEMUA'}))}
   $('#folders').innerHTML='';
   r.items.forEach(i=>$('#list').append(card(i)));
-  if(!r.items.length)$('#list').innerHTML=r.local?'<div style="color:var(--muted);font-size:14px;line-height:1.6">Folder ini masih kosong.<br>Taruh PDF di folder <b>SQ View</b> di Mac (Finder → folder rumah Anda), lalu muat ulang.</div>':'(kosong)';
+  if(!r.items.length)$('#list').innerHTML=r.local?'<div style="color:var(--muted);font-size:14px;line-height:1.6">Folder ini masih kosong.<br>Taruh PDF di folder <b>SQ View</b> di Mac (Finder → folder rumah Anda), lalu muat ulang.</div>':(q?'<div style="color:var(--muted);font-size:14px;line-height:1.6">Tidak ada PDF yang namanya memuat “'+esc(q)+'”.</div>':'<div style="color:var(--muted);font-size:14px;line-height:1.6">Folder ini masih kosong.<br>Tambahkan PDF ke folder ini di Google Drive, lalu muat ulang.</div>');
 }
 const isFav=id=>SET.favPdf.some(x=>x.id===id);
+// PDF yang sudah dihapus dari Drive: buang dari Terakhir dibuka & Favorit, beri pesan jelas
+async function pdfGone(id){try{if(ONLINE){const r=await gjson(G+'/'+id+'?fields=trashed');return !!r.trashed}
+    const r=await fetch('/api/pdf/'+id,{headers:{Range:'bytes=0-0'},cache:'no-store'});return r.status===404}
+  catch(e){return /notFound|File not found/i.test(e.message)}}
+function openFail(id,e){if(openFail._id===id&&Date.now()-openFail._t<3000)return;openFail._id=id;openFail._t=Date.now();
+  pdfGone(id).then(g=>{if(!g){st('PDF belum bisa dibuka. Periksa internet lalu coba lagi. ('+e.message+')');return}
+    loadSet().then(()=>{SET.recent=(SET.recent||[]).filter(x=>x.id!==id);SET.favPdf=SET.favPdf.filter(x=>x.id!==id);saveSet()}).catch(()=>{});
+    st('PDF ini sudah tidak ada di Drive (dihapus atau dipindah ke sampah). Dihapus dari Terakhir dibuka dan Favorit.')})}
 function card(i){const d=document.createElement('div');d.className='it';
     const f=i.mimeType.includes('folder'),th=document.createElement('div'),nm=document.createElement('div');th.className='th';
     th.textContent=i.id==='LROOT'?'💻':f?'📁':'📄';nm.textContent=i.name.replace(/(\.pdf)+$/i,'');d.append(th,nm);
     if(i.dir){const dr=document.createElement('div');dr.className='dir';dr.textContent='📁 '+i.dir;dr.title=i.dir;d.append(dr)}
-    if(!f){thumbFor(i.id,th);const sb=document.createElement('button');sb.className='star'+(isFav(i.id)?' on':'');sb.textContent=isFav(i.id)?'★':'☆';sb.title='Favorit';
+    if(!f){watchThumb(i.id,th);const sb=document.createElement('button');sb.className='star'+(isFav(i.id)?' on':'');sb.textContent=isFav(i.id)?'★':'☆';sb.title='Favorit';
       sb.onclick=e=>{e.stopPropagation();if(isFav(i.id))SET.favPdf=SET.favPdf.filter(x=>x.id!==i.id);else SET.favPdf.push({id:i.id,name:i.name});saveSet();load(curFolder,$('#q').value)};d.append(sb)}
     d.onclick=()=>f?load(i.id):openTab(i.id,i.name);
     if(!f&&MULTIWIN)d.oncontextmenu=ev=>{ev.preventDefault();ctxMenu(ev,[['Buka',()=>openTab(i.id,i.name)],['Buka di jendela baru',()=>openWindow({fid:i.id,name:i.name})],...(canSplit()?[['Buka berdampingan',()=>openSplit({fid:i.id,name:i.name})]]:[])])};
@@ -477,7 +486,7 @@ async function openPdf(id,name,bookId,tabState){
   ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);freeCv($('#view'));$('#view').innerHTML='<div class="loading">Membuka…</div>';if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
   if(thumbFid!==id){thumbCache.clear();thumbFid=id}
   docP=getDoc(id);
-  docP.then(d=>{if(fid===id)pdf=d}).catch(e=>st('Gagal membuka PDF: '+e.message));
+  docP.then(d=>{if(fid===id)pdf=d}).catch(e=>openFail(id,e));
   const m=MCACHE.get(id)||await A.get(metaName());
   if(m.error){st('Gagal: '+m.error);return}
   if(fid!==id)return;
@@ -555,7 +564,7 @@ async function openBook(id,tabState){
     if(cj.error){st('Gagal: '+cj.error);return}
     data=Object.assign({pages:{}},cj);DCACHE.set(ck,{data,ver:vv})}
   undoS.length=redoS.length=0;
-  if(!pdf){st('Mengambil PDF dari Drive…');try{pdf=await docP}catch(e){st('Gagal membuka PDF: '+e.message);return}}
+  if(!pdf){st('Mengambil PDF dari Drive…');try{pdf=await docP}catch(e){openFail(fid,e);return}}
   const b=meta.books.find(x=>x.id===id);
   $('#who').textContent=b?b.name:'Pilih peserta';
   const start=(tabState&&tabState.page)||data.last||(b&&b.page)||(!b&&meta.page)||(isMushaf()?toP(1):1);
@@ -925,7 +934,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#jump').style.display=
 })();
 
 // ---------- thumbnail daftar PDF ----------
-const thumbQ=[];let thumbBusy=0;
+const thumbQ=[];let thumbBusy=0,cardIO=null;
+// sampul dibuat hanya untuk kartu yang terlihat (hemat HP); berhenti sementara saat PDF sedang dibaca
+function watchThumb(id,th){if(!('IntersectionObserver' in window))return thumbFor(id,th);
+  if(!cardIO)cardIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;cardIO.unobserve(t);thumbFor(t._tid,t)}}),{rootMargin:'300px'});
+  th._tid=id;cardIO.observe(th)}
 function setThumb(th,src){th.textContent='';th.style.backgroundImage=`url(${src})`}
 function thumbFor(id,th){
   const fallback=async()=>{const t=await A.get(id+'.thumb.json');if(t&&t.img){setThumb(th,t.img);return}
@@ -933,7 +946,9 @@ function thumbFor(id,th){
   if(ONLINE)return fallback();
   const im=new Image();im.onload=()=>setThumb(th,im.src);im.onerror=fallback;im.src='/api/thumb/'+id;
 }
-async function thumbRun(){if(thumbBusy||!thumbQ.length)return;thumbBusy=1;const [id,th]=thumbQ.shift();
+async function thumbRun(){if(thumbBusy||!thumbQ.length)return;
+  if(document.body.classList.contains('inview')){clearTimeout(thumbRun._t);thumbRun._t=setTimeout(thumbRun,3000);return}
+  thumbBusy=1;const [id,th]=thumbQ.shift();if(!th.isConnected){thumbBusy=0;return thumbRun()}
   try{const doc=await A.doc(id),pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:240/v1.width});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
     const img=c.toDataURL('image/jpeg',.7);setThumb(th,img);doc.destroy();A.put(id+'.thumb.json',{img}).catch(()=>{})}catch(e){}
@@ -1296,7 +1311,8 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
   const setX=(d,x,o)=>{if(!d)return;d.style.transition='none';d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o};
   const anim=(d,x,o,ms)=>new Promise(r=>{if(!d)return r();d.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1),opacity ${ms}ms`;d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o;setTimeout(r,ms)});
   async function swEnd(){const g=sw;sw=null;if(!g)return;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250);const d=g.d,w=d.offsetWidth||600,dx=g.dx,v2=g.vel;
-    const go=Math.abs(dx)>w*0.10||(Math.abs(dx)>w*0.04&&Math.abs(v2)>0.4);
+    // jari (iPad/iPhone) perlu geseran lebih jauh daripada trackpad: >22% lebar, atau kibasan cepat
+    const go=g.touch?(Math.abs(dx)>w*0.22||(Math.abs(dx)>w*0.06&&Math.abs(v2)>0.35)):(Math.abs(dx)>w*0.10||(Math.abs(dx)>w*0.04&&Math.abs(v2)>0.4));
     const dir=dx>0?1:-1; // jari ke kanan = halaman berikutnya (mushaf dibuka ke kiri)
     const els=[...v.children].filter(x=>x.classList.contains('pg')),i=els.indexOf(d),t=els[i+dir];
     if(!go||!t){await anim(d,0,null,180);setX(d,0);return}
@@ -1322,16 +1338,29 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
     if(lock)return;acc+=e.deltaY;
     if(Math.abs(acc)>70){pageStep(acc>0?1:-1);acc=0;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250)}},{passive:false});
   let t0=null;
+  // iPad/iPhone: geser samping satu jari = halaman ikut jari lalu berganti dengan efek geser (sama seperti trackpad Mac).
+  // iPhone miring: halaman lebih tinggi dari layar, jadi geser atas-bawah = gulir biasa (bukan pindah halaman).
+  const land=()=>typeof PHONE_LAND!=='undefined'&&PHONE_LAND.matches;
   v.addEventListener('touchstart',e=>{if(!isPaged())return;const pen=[...e.touches].some(t=>t.touchType==='stylus');
     const drawing=e.touches.length===1&&(pen||(document.body.classList.contains('fdraw')&&e.target.tagName==='CANVAS'));
+    if(t0&&t0.sw){setX(t0.sw.d,0)}
     if(drawing||e.touches.length>2){t0=null;return}
-    const T=e.touches;t0={x:[...T].reduce((a,t)=>a+t.clientX,0)/T.length,y:[...T].reduce((a,t)=>a+t.clientY,0)/T.length,n:T.length,time:Date.now()};
-    if(T.length===1)e.preventDefault()},{passive:false});
-  v.addEventListener('touchmove',e=>{if(isPaged()&&t0&&e.touches.length===1)e.preventDefault()},{passive:false});
-  v.addEventListener('touchend',e=>{if(!isPaged()||!t0||e.touches.length)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y,t0n=t0.n,tt=t0.time;t0=null;
+    const T=e.touches;t0={x:[...T].reduce((a,t)=>a+t.clientX,0)/T.length,y:[...T].reduce((a,t)=>a+t.clientY,0)/T.length,n:T.length,time:Date.now(),ax:null,sw:null,lx:0,lt:Date.now()};
+    t0.lx=t0.x;if(T.length===1&&!land())e.preventDefault()},{passive:false});
+  v.addEventListener('touchmove',e=>{if(!isPaged()||!t0||e.touches.length!==1||t0.n!==1)return;const c=e.touches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y;
+    if(!t0.ax&&Math.max(Math.abs(dx),Math.abs(dy))>10)t0.ax=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';
+    if(t0.ax==='h'){e.preventDefault();if(sw)return;
+      if(!t0.sw){const d=pgOf();if(!d)return;t0.sw={d,dx:0,vel:0}}
+      const now=Date.now(),g=t0.sw,w=g.d.offsetWidth||600;g.vel=(c.clientX-t0.lx)/Math.max(8,now-t0.lt);t0.lx=c.clientX;t0.lt=now;
+      g.dx=Math.max(-w,Math.min(w,dx));setX(g.d,g.dx,1-Math.min(.5,Math.abs(g.dx)/w*0.6));return}
+    if(!land())e.preventDefault()},{passive:false});
+  v.addEventListener('touchcancel',()=>{if(t0&&t0.sw)anim(t0.sw.d,0,null,180).then(()=>setX(t0&&t0.sw?t0.sw.d:null,0));t0=null});
+  v.addEventListener('touchend',e=>{if(!isPaged()||!t0||e.touches.length)return;const c=e.changedTouches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y,t0n=t0.n,tt=t0.time,g=t0.sw,ax=t0.ax,lt=t0.lt;t0=null;
+    if(g){sw={d:g.d,dx:g.dx,vel:Date.now()-lt>120?0:g.vel,t:Date.now(),touch:1};swEnd();return}
     if(Math.max(Math.abs(dx),Math.abs(dy))<45){ // ketuk tepi kiri/kanan = pindah halaman (bila jari tidak sedang menulis)
       if(t0n===1&&Date.now()-tt<350&&(tool==='hand'||!document.body.classList.contains('fdraw'))&&!['ptr','txt','sel','pin'].includes(tool)){const r=v.getBoundingClientRect(),x=c.clientX-r.left;
         if(x<r.width*0.18)pageStep(1);else if(x>r.width*0.82)pageStep(-1)}return}
+    if(land()&&t0n===1&&ax!=='h')return; // iPhone miring: gulir biasa
     // mushaf Arab: geser ke kanan = halaman berikutnya; geser ke atas = berikutnya
     pageStep(Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy<0?1:-1))});
 })();
@@ -1698,14 +1727,17 @@ const ONLINE=location.port!=='8765';
 const CLIENT_ID='154257414272-kc0egrr54b3qjs1jfg3161cfpuk348p4.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file';
 const G='https://www.googleapis.com/drive/v3/files',GU='https://www.googleapis.com/upload/drive/v3/files',FMT='application/vnd.google-apps.folder';
-let gTok=null,gExp=0,gClient=null,gWait=[];
+let gTok=null,gExp=0,gClient=null,gWait=[],gAskConsent=0;
 try{const k=JSON.parse(localStorage.getItem('sqv_tok')||'null');if(k&&k.e>Date.now()){gTok=k.t;gExp=k.e}}catch(e){} // tetap masuk bila aplikasi ditutup-buka dalam masa izin
 function showGate(msg){$('#gateMsg').textContent=msg;$('#gate').style.display='flex'}
 function gInit(){gClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,login_hint:'selasarquranid@gmail.com',
-  callback:r=>{if(!r.access_token){st('Login gagal');return}gTok=r.access_token;gExp=Date.now()+(r.expires_in-120)*1000;try{localStorage.setItem('sqv_tok',JSON.stringify({t:gTok,e:gExp}))}catch(e){}
+  callback:r=>{if(!r.access_token){st('Login gagal');return}
+    if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.readonly')){gAskConsent=1;
+      showGate('Izin membaca Google Drive belum dicentang. Ketuk tombol di bawah, lalu centang kotak "Lihat semua file Google Drive Anda".');return}
+    gAskConsent=0;gTok=r.access_token;gExp=Date.now()+(r.expires_in-120)*1000;try{localStorage.setItem('sqv_tok',JSON.stringify({t:gTok,e:gExp}))}catch(e){}
     $('#gate').style.display='none';const w=gWait;gWait=[];w.forEach(f=>f(gTok))},
   error_callback:e=>showGate('Login belum berhasil ('+(e.type||'galat')+'). Ketuk untuk mencoba lagi.')});
-  $('#gateBtn').onclick=()=>gClient.requestAccessToken({prompt:''})}
+  $('#gateBtn').onclick=()=>gClient.requestAccessToken({prompt:gAskConsent?'consent':''})}
 function token(msg){if(gTok&&Date.now()<gExp)return Promise.resolve(gTok);
   return new Promise(res=>{gWait.push(res);showGate(msg||'Sesi Google sudah habis. Ketuk untuk lanjut.')})}
 async function gfetch(url,opt={}){const t=await token();const o=Object.assign({},opt,{cache:'no-store',headers:Object.assign({},opt.headers,{Authorization:'Bearer '+t})});
@@ -1776,6 +1808,7 @@ async function boot(){
   await new Promise(r=>{const t=setInterval(()=>{if(window.google&&google.accounts&&google.accounts.oauth2){clearInterval(t);r()}},100)});
   gInit();
   await token(PRES?'Layar Presentasi: masuk dulu dengan akun Google selasarquranid.':'Masuk dengan akun Google selasarquranid untuk membuka PDF dari Drive.');
+  $('#gate').style.display='none'; // izin masih berlaku dari pembukaan sebelumnya: tutup layar "Memuat…"
   PRES?presInit():startView();
 }
 
