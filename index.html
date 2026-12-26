@@ -205,6 +205,19 @@ body.presenting.pphidden #presp{display:none}body.presenting.pphidden #view{marg
 #jump .ji:hover{background:var(--surface2)}#jump .ji.on{background:#FFEFD8;color:var(--ink);font-weight:600}
 #jump .jbar{display:flex;gap:8px;width:100%;align-items:center}
 @media(max-width:640px){#jump .jc:first-child{flex:1.4 1 0}#jump .ji{padding:8px 6px;font-size:14px}}
+@font-face{font-family:'SQHafs';src:url(lib/hafs-v3.woff2) format('woff2');font-display:swap}
+#salin{display:none;position:fixed;top:60px;left:50%;transform:translateX(-50%);width:min(600px,calc(100vw - 20px));box-sizing:border-box;max-height:calc(100dvh - 80px);flex-direction:column;gap:8px;padding:12px;border-radius:12px;z-index:45;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px #00000026}
+#salin .qh{display:flex;align-items:center;gap:8px}#salin .qh b{flex:1}
+#salin .qm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#salin .qm select,#salin .qm input{padding:6px 8px;font-size:14px;border-radius:8px}
+#salin .ql{flex:1 1 auto;min-height:90px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+#salin .qi{display:flex;gap:10px;align-items:center;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line)}#salin .qi:last-child{border-bottom:0}
+#salin .qi .n{font-size:12px;color:var(--muted);min-width:54px}#salin .qi .ar{flex:1;direction:rtl;text-align:right;font-family:SQHafs,serif;font-size:20px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#salin .qi.on{background:#FFEFD8}#salin .qhint{font-size:12px;color:var(--muted)}
+#salin .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}#salin .seg button{border:0;border-radius:0;padding:6px 10px;font-size:13px;background:transparent}#salin .seg button.on{background:var(--accent,#E8862A);color:#fff}
+#salin .qp{white-space:pre-wrap;max-height:160px;overflow-y:auto;font-size:14px;line-height:1.6;padding:8px 10px;border-radius:10px;background:var(--surface2)}#salin .qp .ar{font-family:SQHafs,serif;font-size:21px;line-height:1.9;direction:rtl;text-align:right;display:block}
+#salin .qb{display:flex;gap:8px;align-items:center}
+#salin .qw{cursor:pointer;border-radius:5px;padding:0 1px}#salin .qw.on{background:#FFD9A8}html.dark #salin .qw.on{background:#2A3A63}#salin.part .ql{max-height:52px;min-height:0}#salin.part .qp{max-height:none;flex:1 1 auto}#salin .qres{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+html.dark #salin{background:var(--surface)!important;color:var(--ink);border-color:var(--line)}html.dark #salin .qi.on{background:#2A3A63}
 
 #popmore{gap:2px;padding:6px;max-width:none;width:max-content}#popmore button{font-size:13px;padding:7px 10px;text-align:left;white-space:nowrap;border:0;background:transparent}
 #popmore button:hover{background:var(--surface2)}#popmore .row{gap:8px;justify-content:space-between}#popmore select{font-size:13px}
@@ -335,12 +348,14 @@ html.embed #btntheme{display:none}
  <span id="status"></span>
 </div>
 <div id="jump"></div>
+<div id="salin"></div>
 <div id="selbar" class="pop" style="flex-direction:row;padding:6px;gap:6px"><button id="selEdit">Ubah teks</button><button id="selDel" style="color:#c62828">Hapus</button></div>
 <div id="popstyle" class="pop"><div class="row"><span id="pal" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"></span>
   <label class="sw" title="Tambah warna sendiri" style="display:inline-flex;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative"><input id="cpick" type="color" style="position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0"></label></div>
   <div class="row"><span style="opacity:.7;font-size:13px;width:52px">Ukuran</span><span id="sizes" style="display:inline-flex;gap:6px;align-items:center"></span></div>
   <div style="opacity:.5;font-size:12px">Klik kanan / tahan lama warna untuk membuangnya dari palet</div></div>
 <div id="popmore" class="pop">
+  <button id="btnsalin" title="Salin teks ayat dan terjemah Kemenag 2019">📋 Salin ayat &amp; terjemah</button>
   <button class="mob" data-proxy="btnsync">↻ Perbarui coretan</button>
     <button class="mob" data-proxy="btnclean">⛶ Layar penuh</button>
   <button class="mob" data-proxy="btntheme">🌓 Mode gelap / terang</button>
@@ -427,7 +442,7 @@ const coretName=()=>book?`${fid}__${book}.coret.json`:`${fid}.coret.json`;
 let curFolder='';
 function hideDet(){const b=document.querySelector('#mdet.float');b&&b.remove()}
 function show(which){for(const k of ['lib','pick','view'])$('#'+k).style.display=k===which?'block':'none';
-  $('#tools').style.display=which==='view'?'flex':'none';document.body.classList.toggle('inview',which==='view');$('#jump').style.display='none'}
+  $('#tools').style.display=which==='view'?'flex':'none';document.body.classList.toggle('inview',which==='view');$('#jump').style.display='none';$('#salin').style.display='none'}
 async function load(folder='',q=''){
   curFolder=folder;$('#list').textContent='Memuat…';
   const r=await A.list(folder,q);lastList=r;
@@ -712,6 +727,75 @@ $('#btnjump').onclick=()=>{const J=$('#jump');if(J.style.display==='flex'){J.sty
   drawS();drawA();drawP();setTimeout(()=>$('#jsq').focus(),0);
 };
 
+// ---------- salin ayat & terjemah (teks KFGQPC Hafs + Kemenag 2019, data di lib/quran/<surat>.json) ----------
+const QD={};
+async function qSurah(s){if(QD[s])return QD[s];const r=await fetch('lib/quran/'+s+'.json');if(!r.ok)throw new Error('Data ayat tidak terbuka');return QD[s]=await r.json()}
+const ARN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function pageAyas(m){const a=PSTART[m-1],b=m<604?PSTART[m]:[115,1],out=[];let s=a[0],y=a[1];while(s<b[0]||(s===b[0]&&y<b[1])){out.push([s,y]);if(++y>AYAS[s-1]){s++;y=1}}return out}
+const SLN={fmt:localStorage.getItem('sqv_salinfmt')||'at',num:localStorage.getItem('sqv_salinnum')!=='0'};
+function salinTeks(sel,D){ // sel=[[s,a],...] urut; dikelompokkan per surat
+  const G=[];sel.forEach(([s,a])=>{const g=G[G.length-1];if(g&&g.s===s&&g.b===a-1)g.b=a;else G.push({s,a,b:a})});
+  return G.map(g=>{const d=D[g.s],rg=[];for(let a=g.a;a<=g.b;a++)rg.push(a);const many=rg.length>1;
+    const ar=rg.map(a=>d.a[a-1]+(SLN.num?' \uFD3F'+ARN(a)+'\uFD3E':'')).join(' ');
+    const tr=rg.map(a=>(SLN.num&&many?'('+a+') ':'')+d.t[a-1]).join(' ');
+    const ref=`(QS. ${SURAH[g.s-1]} [${g.s}]: ${g.a}${g.b>g.a?'–'+g.b:''})`;
+    return {ar,tr,ref,txt:SLN.fmt==='a'?ar+'\n'+ref:SLN.fmt==='t'?tr+'\n'+ref:ar+'\n\n'+tr+'\n'+ref}})}
+async function salinKe(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(x);x.select();x.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}
+async function openSalin(){closePops();const Q=$('#salin');if(Q.style.display==='flex'){Q.style.display='none';return}$('#jump').style.display='none';
+  let m=null;try{if(pdf&&isMushaf())m=Math.max(1,Math.min(604,toM(curPage)))}catch(e){}
+  let list=m?pageAyas(m):[[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7]],sel=[],last=-1,part=null;
+  Q.innerHTML=`<div class="qh"><b>📋 Salin ayat &amp; terjemah</b><button id="qX" title="Tutup">✕</button></div>
+   <div class="qm"><select id="qSu">${SURAH.map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('')}</select><input id="qAy" placeholder="ayat, mis. 255 atau 1-5" inputmode="numeric" style="flex:1;min-width:120px">${m?`<button id="qPg" title="Kembali ke ayat di halaman ini">Hal. ${m}</button>`:''}</div>
+   <div class="qhint" id="qHint"></div><div class="ql" id="qL"></div>
+   <div class="qm"><span class="seg" id="qF"><button data-f="at">Arab + terjemah</button><button data-f="a">Arab</button><button data-f="t">Terjemah</button></span><label style="font-size:13px;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="qN"> nomor ayat</label><button id="qPart" style="display:none;font-size:13px" title="Salin sebagian ayat: pilih kata pertama dan terakhir">✂︎ Pilih sebagian</button><label id="qPT" style="font-size:13px;display:none;gap:4px;align-items:center"><input type="checkbox" id="qTr"> + terjemah ayat lengkap</label></div>
+   <div class="qp" id="qP"></div>
+   <div class="qb"><span class="qhint" style="flex:1">Terjemah: Kemenag RI, Edisi Penyempurnaan 2019</span><button class="pri" id="qGo">Salin</button></div>`;
+  Q.style.display='flex';
+  const hint=()=>$('#qHint').textContent=list.length?(m&&list===PL?`Ayat di halaman ${m}. `:'')+'Ketuk ayat pertama, lalu ayat terakhir.':'';
+  const PL=list;
+  async function draw(){const L=$('#qL');L.innerHTML='<div class="qhint" style="padding:10px">Memuat ayat…</div>';
+    const D={};try{for(const s of new Set(list.map(x=>x[0])))D[s]=await qSurah(s)}catch(e){L.innerHTML='<div class="qhint" style="padding:10px">Data ayat tidak terbuka. Periksa sambungan lalu coba lagi.</div>';return}
+    L.innerHTML='';list.forEach(([s,a],i)=>{const r=document.createElement('div');r.className='qi'+(sel.includes(i)?' on':'');
+      r.innerHTML=`<span class="n">${SURAH[s-1].replace(/^(Al|An|Ar|As|Asy|At|Az|Ad|Adz)-/,'')} ${a}</span><span class="ar"></span>`;r.querySelector('.ar').textContent=D[s].a[a-1];
+      r.onclick=()=>{if(sel.length===1&&last!==i){const lo=Math.min(last,i),hi=Math.max(last,i);sel=[];for(let k=lo;k<=hi;k++)sel.push(k)}else{sel=[i];last=i}if(sel.length===1)last=i;part=null;draw2()};L.append(r)});
+    $('#qSu').value=list.length?list[0][0]:1;hint();prev()}
+  function draw2(){$('#qL').querySelectorAll('.qi').forEach((r,i)=>r.classList.toggle('on',sel.includes(i)));prev()}
+  async function prev(){const P=$('#qP');$('#qF').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===SLN.fmt));$('#qN').checked=SLN.num;
+    $('#qPart').style.display=sel.length===1?'':'none';$('#qPart').textContent=part?'✕ Batal sebagian':'✂︎ Pilih sebagian';
+    $('#qF').style.display=part?'none':'';$('#salin').classList.toggle('part',!!part);$('#qPT').style.display=part?'inline-flex':'none';
+    if(!sel.length){P.textContent='Pilih ayat di atas.';$('#qGo').disabled=true;return}
+    if(part){const [s,a]=list[sel[0]],d=await qSurah(s),W=d.a[a-1].split(' ');P.innerHTML='';
+      const lo=part.w1<0?-1:part.w2<0?part.w1:Math.min(part.w1,part.w2),hi=part.w1<0?-1:part.w2<0?part.w1:Math.max(part.w1,part.w2);
+      const hn=document.createElement('div');hn.className='qhint';hn.textContent='Ketuk kata pertama, lalu kata terakhir.';P.append(hn);
+      const box=document.createElement('span');box.className='ar';W.forEach((w,k)=>{const e=document.createElement('span');e.className='qw'+(k>=lo&&k<=hi?' on':'');e.textContent=w;
+        e.onclick=()=>{if(part.w1<0||part.w2>=0){part.w1=k;part.w2=-1}else part.w2=k;prev()};box.append(e,' ')});P.append(box);
+      if(lo<0){$('#qGo').disabled=true;P._t='';return}
+      const cut=lo>0||hi<W.length-1;
+      const ar=(lo>0?'… ':'')+W.slice(lo,hi+1).join(' ')+(hi<W.length-1?' …':(SLN.num?' \uFD3F'+ARN(a)+'\uFD3E':''));
+      const ref=`(QS. ${SURAH[s-1]} [${s}]: ${a}${cut?', sebagian':''})`,tr=$('#qTr').checked?d.t[a-1]+(cut?' (terjemah ayat lengkap)':''):'';
+      const R=document.createElement('div');R.className='qres';const e1=document.createElement('span');e1.className='ar';e1.textContent=ar;R.append(e1);
+      if(tr){const e2=document.createElement('div');e2.textContent=tr;R.append(e2)}const e3=document.createElement('div');e3.style.cssText='font-size:12px;opacity:.75';e3.textContent=ref;R.append(e3);P.append(R);
+      $('#qGo').disabled=false;$('#qGo').textContent='Salin';P._t=ar+(tr?'\n\n'+tr:'')+'\n'+ref;return}
+    const S=sel.map(i=>list[i]),D={};for(const s of new Set(S.map(x=>x[0])))D[s]=await qSurah(s);
+    const out=salinTeks(S,D);P.innerHTML='';out.forEach((g,k)=>{if(k)P.append(document.createElement('hr'));if(SLN.fmt!=='t'){const e=document.createElement('span');e.className='ar';e.textContent=g.ar;P.append(e)}
+      if(SLN.fmt!=='a'){const e=document.createElement('div');e.textContent=g.tr;P.append(e)}const r=document.createElement('div');r.style.cssText='font-size:12px;opacity:.75';r.textContent=g.ref;P.append(r)});
+    $('#qGo').disabled=false;$('#qGo').textContent='Salin';P._t=out.map(g=>g.txt).join('\n\n')}
+  $('#qX').onclick=()=>Q.style.display='none';
+  $('#qPart').onclick=()=>{part=part?null:{w1:-1,w2:-1};prev()};$('#qTr').onchange=()=>prev();
+  $('#qF').onclick=e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;SLN.fmt=f;localStorage.setItem('sqv_salinfmt',f);prev()};
+  $('#qN').onchange=e=>{SLN.num=e.target.checked;localStorage.setItem('sqv_salinnum',SLN.num?'1':'0');prev()};
+  const pickSurah=()=>{const s=+$('#qSu').value,v=($('#qAy').value||'').replace(/\s/g,''),mm=v.match(/^(\d+)(?:[-–](\d+))?$/),n=AYAS[s-1];
+    list=[];for(let a=1;a<=n;a++)list.push([s,a]);sel=[];last=-1;part=null;
+    if(mm){let a=Math.max(1,Math.min(n,+mm[1])),b=Math.max(a,Math.min(n,+(mm[2]||mm[1])));for(let k=a;k<=b;k++)sel.push(k-1);last=a-1}
+    draw().then(()=>{const o=$('#qL .qi.on');if(o)$('#qL').scrollTop=o.offsetTop-$('#qL').offsetTop-40})};
+  $('#qSu').onchange=()=>{$('#qAy').value='';pickSurah()};$('#qAy').oninput=pickSurah;
+  Q.querySelectorAll('input,select').forEach(i=>i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')Q.style.display='none';if(e.key==='Enter')$('#qGo').click()}));
+  if($('#qPg'))$('#qPg').onclick=()=>{list=PL;sel=[];last=-1;part=null;$('#qAy').value='';draw()};
+  $('#qGo').onclick=async()=>{const t=$('#qP')._t;if(!t)return;const ok=await salinKe(t);$('#qGo').textContent=ok?'Tersalin ✓':'Gagal, salin manual dari kotak';if(!ok){const r=document.createRange();r.selectNodeContents($('#qP .qres')||$('#qP'));const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+  draw()}
+$('#btnsalin').onclick=openSalin;
+
 // ---------- gambar (dengan tekanan pena) ----------
 const W=d=>d._vp.width;
 function strokeOne(g,s,d){
@@ -909,7 +993,7 @@ const tapMode=()=>!PRES&&$('#jump').style.display!=='flex';
     if(e.target.closest&&e.target.closest('button,.rib,#mini,#selbar,input,textarea'))return;
     const r=v.getBoundingClientRect(),x=k.x-r.left;if(isPaged()&&k.pt==='touch'&&(x<r.width*0.18||x>r.width*0.82))return;
     setTimeout(tapToggle,0)},true)})();
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#jump').style.display==='flex')$('#jump').style.display='none';else if(document.body.classList.contains('clean'))setClean(false);else if(PP.on)ppSet(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#salin').style.display==='flex')$('#salin').style.display='none';else if($('#jump').style.display==='flex')$('#jump').style.display='none';else if(document.body.classList.contains('clean'))setClean(false);else if(PP.on)ppSet(false)}});
 
 // ---------- tangan (geser dengan mouse) ----------
 (()=>{const v=$('#view');let drag=null;

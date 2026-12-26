@@ -1,0 +1,3 @@
+Teks Arab: Mushaf Madinah KFGQPC Hafs (paket @quran.ws/text), dengan tanda waqaf.
+Terjemah: Kementerian Agama RI, Al-Qur'an dan Terjemahannya Edisi Penyempurnaan 2019 (LPMQ), data equran.id API v2 (14 Des 2026).
+Dibuat dari _Bersama/Skill/tashih-ayat/data oleh buat_quran_salin.py. Jangan disunting manual.
