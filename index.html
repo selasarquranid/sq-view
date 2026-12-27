@@ -422,6 +422,8 @@ const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362
 const isMushaf=()=>Number.isInteger(meta.offset);
 const toM=n=>n-meta.offset, toP=m=>m+meta.offset;   // halaman mushaf <-> halaman PDF
 const label=n=>isMushaf()&&toM(n)>=1&&toM(n)<=604?`Hal. ${toM(n)}`:`PDF ${n}`;
+// nama halaman untuk pesan; n = nomor halaman PDF atau id halaman catatan
+const namaHal=n=>{if(typeof n!=='string')return label(n);const x=extras().find(e=>e.id===n);if(!x)return 'halaman catatan';const s=extras().filter(e=>e.after===x.after);return `halaman catatan ${s.length>1?'ke-'+(s.indexOf(x)+1)+' ':''}setelah ${label(x.after)}`};
 function surahOf(m){let i=0;while(i<113&&SPAGE[i+1]<=m)i++;return SURAH[i]}
 function juzOf(m){let j=0;while(j<29&&JUZ[j+1]<=m)j++;return j+1}
 
@@ -979,8 +981,8 @@ function ptrTick(){PT.raf=0;const d=PT.d;if(!d||!d._k)return;const now=performan
   const L=PT.pts[PT.pts.length-1];if(PT.down||(L&&now-L[2]<600))PT.raf=requestAnimationFrame(ptrTick);else{redraw(d);cast({type:'ptr',fid,n:d._n,pts:[],down:false})}}
 
 // ---------- hapus coretan satu halaman ----------
-$('#clrpg').onclick=()=>{const n=curPage,l=data.pages[n]||[];if(!l.length){st('Halaman ini belum ada coretan');return}
-  if(!confirm(`Hapus semua coretan di ${label(n)}? (Bisa dibatalkan dengan ↩︎)`))return;
+$('#clrpg').onclick=()=>{const n=halTampil(),l=data.pages[n]||[];if(!l.length){st('Halaman ini belum ada coretan');return}
+  if(!confirm(`Hapus semua coretan di ${namaHal(n)}? (Bisa dibatalkan dengan ↩︎)`))return;
   undoS.push({n,a:'snap',before:JSON.parse(JSON.stringify(l)),after:[]});redoS.length=0;data.pages[n]=[];pages[n]&&redraw(pages[n]);castDraw(n);touch()};
 
 // ---------- layar penuh di jendela browser ----------
@@ -1173,8 +1175,9 @@ async function buildExport(all,ann,msg){
   msg('Menyusun PDF…');
   const sdoc=await PDFLib.PDFDocument.load(src,{ignoreEncryption:true,updateMetadata:false});
   const out=all?sdoc:await PDFLib.PDFDocument.create();
-  if(!all){const [pg]=await out.copyPages(sdoc,[curPage-1]);out.addPage(pg)}
-  if(ann){const list=all?Array.from({length:out.getPageCount()},(_,i)=>i+1):[curPage];
+  if(!all){const x=extras().find(e=>e.id===exHal);if(typeof exHal==='string'&&!x)throw new Error('halaman catatan ini sudah tidak ada');
+    if(x){const s=sdoc.getPage(x.after-1).getSize();out.addPage([s.width,s.height])}else{const [pg]=await out.copyPages(sdoc,[exHal-1]);out.addPage(pg)}} // halaman catatan bisa diekspor sendiri
+  if(ann){const list=all?Array.from({length:out.getPageCount()},(_,i)=>i+1):[exHal];
     const ex=extras();let shift=0;
     for(let k=0;k<list.length;k++){const n=list[k],idx=(all?n-1:0)+shift,page=out.getPage(idx);
       await drawStrokes(page,data.pages[n],out);
@@ -1183,8 +1186,9 @@ async function buildExport(all,ann,msg){
   msg('Menyimpan berkas…');await new Promise(r=>setTimeout(r));
   return await out.save({useObjectStreams:true})}
 function expName(all,ann){const b=meta.books.find(x=>x.id===book);
-  return `${fname}${b?' - '+b.name:''} - ${all?'semua':label(curPage)}${ann?'':' (tanpa coretan)'}.pdf`.replace(/[\/\\:*?"<>|]/g,'-')}
-$('#btnexp').onclick=()=>{closePops();$('#exone').textContent='('+label(curPage)+')';$('#exmsg').textContent='';$('#expdlg').style.display='flex'};
+  return `${fname}${b?' - '+b.name:''} - ${all?'semua':namaHal(exHal)}${ann?'':' (tanpa coretan)'}.pdf`.replace(/[\/\\:*?"<>|]/g,'-')}
+let exHal=1; // halaman yang tampil saat jendela ekspor dibuka
+$('#btnexp').onclick=()=>{closePops();exHal=halTampil();$('#exone').textContent='('+namaHal(exHal)+')';$('#exmsg').textContent='';$('#expdlg').style.display='flex'};
 $('#exclose').onclick=()=>$('#expdlg').style.display='none';
 async function doExport(toDrive){
   const all=document.querySelector('[name=exr]:checked').value==='all',ann=document.querySelector('[name=exa]:checked').value==='1';
@@ -1397,7 +1401,7 @@ applyEdit();
 // ---------- per halaman: geser / scroll = pindah tepat 1 halaman ----------
 const isPaged=()=>RMODE==='page'&&!$('#view').classList.contains('zoomed');
 function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].filter(d=>d.classList.contains('pg'));
-  let i=els.findIndex(d=>d._n===curPage);if(i<0)i=0;const t=els[Math.max(0,Math.min(els.length-1,i+dir))];if(!t)return;
+  const kini=halTampil();let i=els.findIndex(d=>d._n===kini);if(i<0)i=0;const t=els[Math.max(0,Math.min(els.length-1,i+dir))];if(!t)return;
   const to=t.offsetTop-Math.max(0,(v.clientHeight-t.offsetHeight)/2),from=v.scrollTop,t0=performance.now(),D=260;cancelAnimationFrame(pageStep._r);clearTimeout(pageStep._t);
   // animasi sendiri: scrollTo 'smooth' tidak jalan di Safari iPad untuk wadah overflow:hidden
   const stepA=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);v.scrollTop=from+(to-from)*e;if(k<1)pageStep._r=requestAnimationFrame(stepA)};
@@ -1406,7 +1410,7 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
   // Trackpad Mac: geser kiri/kanan = halaman ikut jari, lepas = pindah dengan efek geser (seperti aplikasi Al Quran).
   // Satu gerakan = paling banyak satu halaman (sisa luncuran trackpad diabaikan).
   let sw=null,idle=0,gestEnd=0,unlockT=0,lockAt=0,lastMag=0,lastEvT=0;
-  const pgOf=()=>pgEl[curPage];
+  const pgOf=()=>pgEl[halTampil()];
   const setX=(d,x,o)=>{if(!d)return;d.style.transition='none';d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o};
   const anim=(d,x,o,ms)=>new Promise(r=>{if(!d)return r();d.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1),opacity ${ms}ms`;d.style.transform=x?`translateX(${x}px)`:'';d.style.opacity=o==null?'':o;setTimeout(r,ms)});
   async function swEnd(){const g=sw;sw=null;if(!g)return;lock=1;lockAt=Date.now();clearTimeout(unlockT);unlockT=setTimeout(()=>{lock=0},250);const d=g.d,w=d.offsetWidth||600,dx=g.dx,v2=g.vel;
@@ -1617,10 +1621,15 @@ new MutationObserver(updTitle).observe($('#who'),{childList:true,characterData:t
 document.querySelectorAll('#popmore [data-proxy]').forEach(e=>e.onclick=()=>{closePops();$('#'+e.dataset.proxy).click()});
 
 // ---------- halaman aktif = halaman yang berada di tengah layar ----------
+function halTengah(){const v=$('#view'),y=v.scrollTop+v.clientHeight*0.5,ch=v.children;let lo=0,hi=ch.length-1;
+  while(lo<=hi){const m=(lo+hi)>>1,d=ch[m];if(y<d.offsetTop)hi=m-1;else if(y>d.offsetTop+d.offsetHeight+14)lo=m+1;else return d}
+  return ch[Math.max(0,Math.min(ch.length-1,hi))]||null}
+// halaman yang benar-benar tampil: nomor halaman PDF atau id halaman catatan. curPage tidak pernah berisi halaman catatan
+// (isinya halaman PDF sebelumnya) dan bisa tertinggal sesaat setelah halaman disusun ulang.
+function halTampil(){const d=halTengah(),n=d?d._n:null;if(n==null)return curPage;if(typeof n==='string')return n;
+  const c=pgEl[curPage],v=$('#view');return c&&c.offsetTop+c.offsetHeight>v.scrollTop&&c.offsetTop<v.scrollTop+v.clientHeight?curPage:n}
 (()=>{const v=$('#view');let q=0;
-  const pick=()=>{q=0;if(!ready||!pdf)return;const y=v.scrollTop+v.clientHeight*0.5,ch=v.children;let lo=0,hi=ch.length-1,hit=null;
-    while(lo<=hi){const m=(lo+hi)>>1,d=ch[m];if(y<d.offsetTop)hi=m-1;else if(y>d.offsetTop+d.offsetHeight+14)lo=m+1;else{hit=d;break}}
-    if(!hit&&ch[Math.max(0,Math.min(ch.length-1,hi))])hit=ch[Math.max(0,Math.min(ch.length-1,hi))];
+  const pick=()=>{q=0;if(!ready||!pdf)return;const hit=halTengah();
     if(!hit||hit._n==null)return;let n=hit._n;if(typeof n==='string'){const x=extras().find(e=>e.id===n);n=x?x.after:curPage}
     if(n!==curPage){curPage=n;notePage()}};
   v.addEventListener('scroll',()=>{if(!q)q=setTimeout(pick,30)},{passive:true});
