@@ -927,9 +927,10 @@ function setCursor(){const v=$('#view');
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 // ---------- palet warna (bisa ditambah sendiri; disimpan di Drive) ----------
 const DEFCOL=['#111111','#e53935','#1e6fe8','#2e9e4f','#ffd600'];
-let SET={colors:DEFCOL.slice(),favPdf:[]},setLoaded=null;
-const loadSet=()=>setLoaded||(setLoaded=A.get('pengaturan.meta.json').then(r=>{if(r&&!r.error)SET=Object.assign(SET,r);renderPal()}));
-const saveSet=()=>A.put('pengaturan.meta.json',SET).catch(e=>st('Gagal simpan pengaturan: '+e.message));
+let SET={colors:DEFCOL.slice(),favPdf:[]},setLoaded=null,setOK=false;
+// pengaturan gagal dibaca (internet putus) -> JANGAN simpan, supaya favorit/warna di Drive tidak tertimpa isi kosong; dibaca ulang lain kali
+const loadSet=()=>setLoaded||(setLoaded=A.get('pengaturan.meta.json').then(r=>{if(r&&r.error){setLoaded=null;setOK=false}else{if(r)SET=Object.assign(SET,r);setOK=true}renderPal()}));
+const saveSet=async()=>{if(!setOK){await loadSet();if(!setOK){st('Pengaturan belum terbaca dari Drive, jadi belum disimpan. Periksa internet.');return}}return A.put('pengaturan.meta.json',SET).catch(e=>st('Gagal simpan pengaturan: '+e.message))};
 function pickColor(c){color=c;try{savePref()}catch(e){}renderPal();if(tool==='er'||tool==='hand'||tool==='ptr')setTool(c==='#ffd600'?'hl':'pen');else{renderSizes();setCursor()}}
 function renderPal(){const P=$('#pal');P.innerHTML='';
   SET.colors.forEach(c=>{const b=document.createElement('button');b.className='sw'+(c===color?' on':'');b.style.background=c;b.title='Klik: pakai · Klik kanan / tahan lama: hapus dari palet';
@@ -1833,8 +1834,9 @@ const GS={main:null,sub:null,ids:{},sizes:{},blocks:new Map(),lock:{}};
 async function gFolder(name,parent){const q=`name='${gq(name)}' and mimeType='${FMT}' and '${parent}' in parents and trashed=false`;
   const r=await gjson(G+'?fields=files(id)&q='+encodeURIComponent(q));if(r.files.length)return r.files[0].id;
   return (await gjson(G+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:FMT,parents:[parent]})})).id}
-const gMain=()=>GS.main||(GS.main=gFolder('Coret PDF','root'));
-const gSub=()=>GS.sub||(GS.sub=gMain().then(m=>gFolder('_Coretan',m)));
+// kegagalan tidak disimpan, supaya "Coba lagi" benar-benar mencoba ulang
+const gMain=()=>GS.main||(GS.main=gFolder('Coret PDF','root').catch(e=>{GS.main=null;throw e}));
+const gSub=()=>GS.sub||(GS.sub=gMain().then(m=>gFolder('_Coretan',m)).catch(e=>{GS.sub=null;throw e}));
 async function gDataId(n){if(GS.ids[n])return GS.ids[n];const q=`name='${gq(n)}' and '${await gSub()}' in parents and trashed=false`;
   const r=await gjson(G+'?fields=files(id)&q='+encodeURIComponent(q));if(r.files.length)GS.ids[n]=r.files[0].id;return GS.ids[n]||null}
 let GTREE=null,GTREET=0;
