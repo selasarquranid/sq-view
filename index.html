@@ -146,6 +146,7 @@ body.clean #tabs{display:none!important}
 #view.paged{scroll-snap-type:y mandatory}#view.paged .pg{scroll-snap-align:center;scroll-snap-stop:always;margin-bottom:24px}
 @media(max-width:640px){.tab{min-width:100px;font-size:12px;padding:5px 4px 5px 9px}}
 .loading{padding:60px 0;color:var(--muted);font-size:15px}
+body.memuat #tools{pointer-events:none}
 
 body.readmode #tools .gtools,body.readmode #tools .gundo,body.readmode #btnstyle,body.readmode .sepw{display:none!important}
 #btnedit.on{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -437,7 +438,10 @@ async function getJSON(url,tries=3){
 }
 async function putJSONLocal(name,obj){const r=await fetch('/api/data/'+name,{method:'PUT',body:JSON.stringify(obj)});const j=await r.json();if(j.error)throw new Error(j.error);return j.v}
 let lastVer=null;
-const putJSON=async(n,o)=>{const v=await A.put(n,o);if(fid&&n===coretName()&&v)lastVer=v;const c=DCACHE.get(n);if(c&&v)c.ver=v;return v};
+// simpanan yang masih di jalan ke Drive: dipakai langsung bila berkasnya dibuka lagi, dan tidak ditimpa sinkron
+const JALAN=new Map();
+const belum=n=>JALAN.has(n)?JALAN.get(n).o:ANTRE.get(n);
+const putJSON=async(n,o)=>{const k={o};JALAN.set(n,k);let v;try{v=await A.put(n,o)}finally{if(JALAN.get(n)===k)JALAN.delete(n)}if(fid&&n===coretName()&&v)lastVer=v;const c=DCACHE.get(n);if(c&&v)c.ver=v;return v};
 const metaName=()=>fid+'.meta.json';
 const coretName=()=>book?`${fid}__${book}.coret.json`:`${fid}.coret.json`;
 
@@ -487,7 +491,7 @@ function setView(rows){$('#list').classList.toggle('rows',rows);document.querySe
 $('#vgrid').onclick=()=>setView(false);$('#vrows').onclick=()=>setView(true);
 setView((()=>{try{return localStorage.getItem('coretpdf_view')==='rows'}catch(e){return false}})());
 let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>load(curFolder,e.target.value),400)};
-$('#home').onclick=()=>{if(!WIN2)try{localStorage.setItem('coretpdf_last','')}catch(e){}hideDet();closePanel();tabSnap();saveAll();pdf=null;fid=null;siapData=siapMeta='';ACT=-1;renderTabs();show('lib');document.title='SQ View';$('#q').value='';load('')};
+$('#home').onclick=()=>{if(!WIN2)try{localStorage.setItem('coretpdf_last','')}catch(e){}hideDet();closePanel();tabSnap();saveAll();pdf=null;fid=null;lepasData();siapMeta='';document.body.classList.remove('memuat');ACT=-1;renderTabs();show('lib');document.title='SQ View';$('#q').value='';load('')};
 
 // ---------- buka PDF & pilih peserta ----------
 const MCACHE=new Map(),DCACHE=new Map(); // meta & coretan tab yang pernah dibuka (agar pindah tab seketika)
@@ -497,22 +501,26 @@ function getDoc(id){if(DOCS.has(id)){const d=DOCS.get(id);DOCS.delete(id);DOCS.s
   while(DOCS.size>2){const [k,v]=DOCS.entries().next().value;DOCS.delete(k);v.then(x=>x.destroy()).catch(()=>{})}
   for(const [k,v] of DOCS)if(k!==id)v.then(x=>{try{x.cleanup()}catch(e){}}).catch(()=>{}); // dokumen sebelumnya: buang data olahan, simpan berkasnya
   return d}
+// PDF/peserta berganti: data lama dilepas saat itu juga dan halamannya ditutup. Sampai data yang baru terbaca, tidak ada halaman
+// yang bisa ditulisi, dan apa pun yang terlanjur tertulis (termasuk urungkan) tidak menyentuh berkas PDF/peserta lain.
+function lepasData(){lepasData.n=(lepasData.n||0)+1;clearSel();pinClose();siapData='';data={pages:{}};undoS.length=redoS.length=0;const nt=$('#ppnote');nt.innerHTML='';nt.dataset.n='';
+  ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);freeCv($('#view'));$('#view').innerHTML='<div class="loading">Membuka…</div>';document.body.classList.add('memuat')}
 async function openPdf(id,name,bookId,tabState){
-  openPdf._a=[id,name,bookId,tabState];siapData=siapMeta='';
+  openPdf._a=[id,name,bookId,tabState];lepasData();siapMeta='';const gl=openPdf._n=(openPdf._n||0)+1;
   if(!WIN2&&!PRES)try{localStorage.setItem('coretpdf_last',id)}catch(e){}
   loadSet().then(()=>{SET.recent=[{id,name},...(SET.recent||[]).filter(x=>x.id!==id)].slice(0,4);saveSet()}).catch(()=>{});
   st('Membuka…');hideDet();fid=id;fname=name.replace(/(\.pdf)+$/i,'');pdf=null;
-  ready=false;io&&io.disconnect();ioVis&&ioVis.disconnect();Object.keys(pages).forEach(k=>delete pages[k]);freeCv($('#view'));$('#view').innerHTML='<div class="loading">Membuka…</div>';if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
+  if($('#pick').style.display!=='block')show('view');$('#pgnum').textContent='';
   if(thumbFid!==id){thumbCache.clear();thumbFid=id}
   docP=getDoc(id);
   docP.then(d=>{if(fid===id)pdf=d}).catch(e=>openFail(id,e));
-  const m=MCACHE.get(id)||await A.get(metaName());
-  if(fid!==id)return;
+  const m=MCACHE.get(id)||belum(metaName())||await A.get(metaName());
+  if(fid!==id||gl!==openPdf._n)return;
   if(m.error)return dataGagal(m.error);
   meta=MCACHE.get(id)||Object.assign({books:[]},m);MCACHE.set(id,meta);siapMeta=id;
   let b=bookId!==undefined?bookId:(meta.lastBook||'');
   if(b&&!meta.books.some(x=>x.id===b&&!x.arsip))b='';
-  await openBook(b,tabState);
+  await openBook(b,tabState);if(fid!==id||!pdf)return;
   if(!meta.mcheck&&!isMushaf())autoDetect(false);
 }
 function showPick(){
@@ -574,14 +582,15 @@ async function autoDetect(manual){
   $('#detYes').onclick=async()=>{meta.offset=off;meta.mcheck=true;await saveMeta(true);if(fl){box.remove();notePage(true);st('Tersimpan: mushaf, Al-Fatihah = halaman PDF ke-'+(off+1))}else showPick()};
   $('#detNo').onclick=async()=>{meta.mcheck=true;await saveMeta(true);if(fl){box.remove();return}box.innerHTML='<div class="card det">Baik. Bila ini mushaf, isi nomor halaman Al-Fatihah di Pengaturan lanjutan.</div>'}}
 // coretan gagal dibaca: jangan tampilkan halaman seolah kosong, jangan simpan apa pun, beri tombol coba lagi
-function dataGagal(e){st('');if($('#pick').style.display==='block')show('view');$('#view').innerHTML='<div class="loading" style="line-height:1.7">Coretan PDF ini belum terbaca dari Drive.<br>Coretan lama tetap aman, tidak ada yang diubah.<br><button class="pri" id="dgUlang" style="margin-top:12px">Coba lagi</button><br><small>('+esc(String(e))+')</small></div>';
+function dataGagal(e){st('');document.body.classList.remove('memuat');show('view');$('#tools').style.display='none';$('#view').innerHTML='<div class="loading" style="line-height:1.7">Coretan PDF ini belum terbaca dari Drive.<br>Coretan lama tetap aman, tidak ada yang diubah.<br><button class="pri" id="dgUlang" style="margin-top:12px">Coba lagi</button><br><small>('+esc(String(e))+')</small></div>';
   $('#dgUlang').onclick=()=>openPdf._a&&openPdf(...openPdf._a)}
 async function openBook(id,tabState){
-  const f0=fid,basi=()=>fid!==f0||book!==id;siapData='';
-  book=id;st('Mengambil coretan…');thumbCache.clear();
+  lepasData();const f0=fid,gl=lepasData.n,basi=()=>gl!==lepasData.n; // sudah pindah PDF/peserta (juga A, B, lalu A lagi): hasil yang terlambat diabaikan
+  book=id;if(openPdf._a)openPdf._a.splice(2,2,id,tabState); // "Coba lagi" membuka peserta yang ini
+  st('Mengambil coretan…');thumbCache.clear();
   if((meta.lastBook||'')!==id){meta.lastBook=id;saveMeta()}
   tabUpd({book:id});
-  const ck=coretName(),hit=DCACHE.get(ck)||(ANTRE.has(ck)?{data:ANTRE.get(ck),ver:null}:null);
+  const ck=coretName(),hit=DCACHE.get(ck)||(belum(ck)?{data:belum(ck),ver:null}:null);
   if(hit){data=hit.data;lastVer=hit.ver;setTimeout(()=>syncCheck(),1500)}
   else{const [cj,vv]=await Promise.all([A.get(ck),A.ver(ck).catch(()=>null)]);if(basi())return;
     if(cj.error)return dataGagal(cj.error);
@@ -593,8 +602,8 @@ async function openBook(id,tabState){
   $('#who').textContent=b?b.name:'Pilih peserta';
   const start=(tabState&&tabState.page)||data.last||(b&&b.page)||(!b&&meta.page)||(isMushaf()?toP(1):1);
   show('view');document.title=(b?b.name+' · ':'')+fname;st('');
-  CMODE=meta.cview||'n';CROPS=null;if(CMODE!=='n'){try{await ensureCrop()}catch(e){CMODE='n'}}updCropBtn();
-  const p1=(await pdf.getPage(Math.min(start,pdf.numPages))).getViewport({scale:1});
+  CMODE=meta.cview||'n';CROPS=null;if(CMODE!=='n'){try{await ensureCrop()}catch(e){CMODE='n'}if(basi()||!pdf)return}updCropBtn();
+  const p1=(await pdf.getPage(Math.min(start,pdf.numPages))).getViewport({scale:1});if(basi()||!pdf)return;document.body.classList.remove('memuat');
   if(!PRES&&wantPsb()){$('#panel').style.display='flex';document.body.classList.add('psbon');psbPlace()} // sidebar halaman langsung terbuka
   scale=(tabState&&tabState.scale)||fitScale(p1);$('#view').classList.toggle('zoomed',RMODE==='page'&&scale>fitScale(p1)*1.04);
   buildPages(start);renderTabs();if(document.body.classList.contains('psbon'))setTimeout(()=>setPTab(ptab),300);
@@ -615,10 +624,10 @@ async function pageBoxes(n){const p=await pdf.getPage(n),v1=p.getViewport({scale
   if(A.x1<0)return null;
   // fokus teks: cari tepi DALAM bingkai berwarna dengan menyusur dari tengah halaman ke luar (median banyak baris/kolom)
   let B=A;const colr=(x,y)=>{const i=(y*W+x)*4,r=D[i],gg=D[i+1],bb=D[i+2];return Math.max(r,gg,bb)-Math.min(r,gg,bb)>40&&(r*299+gg*587+bb*114)/1000<240};
-  const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length>8?a[a.length>>1]:null},cx=W>>1,cy=H>>1,L=[],R=[],T=[],Bo=[];
+  const med=(a,k=.5)=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length>8?a[a.length*k|0]:null},cx=W>>1,cy=H>>1,L=[],R=[],T=[],Bo=[];
   for(let y=Math.round(H*.3);y<H*.7;y+=2){let x=cx;while(x>0&&!colr(x,y))x--;L.push(x>0?x:null);x=cx;while(x<W-1&&!colr(x,y))x++;R.push(x<W-1?x:null)}
   for(let x=Math.round(W*.3);x<W*.7;x+=2){let y=cy;while(y>0&&!colr(x,y))y--;T.push(y>0?y:null);y=cy;while(y<H-1&&!colr(x,y))y++;Bo.push(y<H-1?y:null)}
-  const l=med(L),r=med(R),t=med(T),bo=med(Bo);
+  const l=med(L),r=med(R),t=med(T,.4),bo=med(Bo,.6); // atas-bawah: ambil yang lebih luar, sebab kata berwarna di ayat bisa dikira bingkai (baris terakhir terpotong)
   if(l!=null&&r!=null&&t!=null&&bo!=null&&(r-l)*(bo-t)>.3*W*H)B={x0:l+1,y0:t+1,x1:r-1,y1:bo-1};
   const nb=(b,pad)=>[Math.max(0,b.x0/W-pad),Math.max(0,b.y0/H-pad*W/H),Math.min(1,(b.x1+1)/W+pad),Math.min(1,(b.y1+1)/H+pad*W/H)];
   return{a:nb(A,.015),b:nb(B,B===A?.015:-.004)}}
@@ -630,11 +639,11 @@ async function ensureCrop(){if(CROPC[fid]){CROPS=CROPC[fid];return}const N=pdf.n
 const CNAME={n:'Biasa',a:'Pas ke isi',b:'Fokus teks'};
 function updCropBtn(){const b=$('#btncrop');if(!b)return;b.title='Ukuran tampilan: '+CNAME[CMODE]+' (ketuk untuk ganti)';b.classList.toggle('on',CMODE!=='n');$('#cropb').textContent=CMODE==='n'?'':CMODE==='a'?'1':'2'}
 const extras=()=>data.extra||(data.extra=[]);
-function buildPages(goto){
+function buildPages(goto){if(!pdf||siapData!==coretName())return; // data belum milik PDF ini: layar gagal/memuat dibiarkan
   const v=$('#view');freeCv(v);v.innerHTML='';Object.keys(pages).forEach(k=>delete pages[k]);Object.keys(pgEl).forEach(k=>delete pgEl[k]);
-  io&&io.disconnect();ioVis&&ioVis.disconnect();
+  io&&io.disconnect();ioVis&&ioVis.disconnect();const P0=pdf,bn=buildPages._n=(buildPages._n||0)+1; // susunan yang sudah usang dibuang
   (async()=>{
-    const p0=await pdf.getPage(Math.min(typeof goto==='number'?goto:curPage||1,pdf.numPages)),vp0=p0.getViewport({scale});blankVp={width:vp0.width,height:vp0.height};
+    const p0=await pdf.getPage(Math.min(typeof goto==='number'?goto:curPage||1,pdf.numPages)),vp0=p0.getViewport({scale});if(pdf!==P0||bn!==buildPages._n||siapData!==coretName())return;blankVp={width:vp0.width,height:vp0.height};
     io=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target;
         if(e.isIntersecting){if(!d._r)render(d)}else if(d._r&&d._r!==2)unrender(d)}),{root:v,rootMargin:'700px 0px'});
     const ratio={};
@@ -698,7 +707,7 @@ async function savePos(force){
   try{await putJSON(cn,d);await putJSON(mn,m);saveSt(dirty?'dirty':'')}catch(e){saveSt('err');st('Belum tersimpan, dicoba lagi: '+e.message);antre(cn,d)}
 }
 async function saveMeta(now){if(!fid||siapMeta!==fid)return;try{await putJSON(metaName(),meta)}catch(e){st('Gagal simpan: '+e.message)}}
-async function saveAll(){clearTimeout(posTimer);clearTimeout(timer);if(fid&&pdf&&$('#view').style.display==='block'){if(dirty)data._dirty=1;dirty=false;await savePos()}}
+async function saveAll(){clearTimeout(posTimer);clearTimeout(timer);if(PP.nt){clearTimeout(PP.nt);PP.nt=0;saveMeta()}if(fid&&pdf&&$('#view').style.display==='block'){if(dirty)data._dirty=1;dirty=false;await savePos()}}
 
 // ---------- lompat ----------
 // ---------- lompat: Surat · Ayat · Halaman (bisa diketik, seperti aplikasi Quran) ----------
@@ -900,7 +909,7 @@ function undo(){const o=undoS.pop();if(!o)return;applyUndo(o,true);redoS.push(o)
 function redo(){const o=redoS.pop();if(!o)return;applyUndo(o,false);undoS.push(o)}
 
 // ---------- simpan otomatis ke Drive ----------
-function touch(){dirty=true;saveSt('dirty');clearTimeout(timer);timer=setTimeout(flush,2000)}
+function touch(){if(!fid||siapData!==coretName())return;dirty=true;touch.n=(touch.n||0)+1;saveSt('dirty');clearTimeout(timer);timer=setTimeout(flush,2000)}
 async function flush(){const n=fid?coretName():'',d=data;if(!dirty||!fid||siapData!==n)return;dirty=false;saveSt('saving');d.last=curPage;
   try{await putJSON(n,d);ANTRE.delete(n);if(fid&&n===coretName())saveSt(dirty?'dirty':'')}
   catch(e){if(!fid||n!==coretName())return antre(n,d);dirty=true;saveSt('err');st('Belum tersimpan, dicoba lagi: '+e.message);clearTimeout(timer);timer=setTimeout(flush,8000)}}
@@ -1014,7 +1023,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#salin').style.display
 
 // ---------- tangan (geser dengan mouse) ----------
 (()=>{const v=$('#view');let drag=null;
-  v.addEventListener('pointerdown',e=>{if(tool!=='hand'||e.pointerType==='touch'||e.button!==0)return;
+  v.addEventListener('pointerdown',e=>{if(tool!=='hand'||e.pointerType==='touch'||e.button!==0||e.target.closest('button,a,input,textarea,label'))return;
     drag={x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing';e.preventDefault()});
   v.addEventListener('pointermove',e=>{if(!drag)return;v.scrollLeft=drag.l-(e.clientX-drag.x);v.scrollTop=drag.t-(e.clientY-drag.y)});
   const end=()=>{drag=null;setCursor()};
@@ -1068,7 +1077,7 @@ function openPanel(tab){$('#panel').style.display='flex';if(document.body.classL
 function closePanel(){const was=$('#panel').style.display==='flex'&&document.body.classList.contains('psb');$('#panel').style.display='none';pio&&pio.disconnect();thumbQ2=[];document.body.classList.remove('psbon');if(was)refit()}
 $('#btnpanel').onclick=()=>{if(document.body.classList.contains('psb')&&$('#panel').style.display==='flex')closePanel();else openPanel()};$('#pclose').onclick=closePanel;
 document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>setPTab(b.dataset.pt));
-function setPTab(t){ptab=t;document.querySelectorAll('[data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));
+function setPTab(t){if(!pdf)return;ptab=t;document.querySelectorAll('[data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));
   const B=$('#pbody');B.innerHTML='';B.scrollTop=0;pio&&pio.disconnect();thumbQ2=[];
   if(t==='toc')return renderToc(B);
   if(t==='pin')return renderPinList(B);
@@ -1211,12 +1220,12 @@ let syncBusy=false;
 async function syncCheck(manual){
   if(manual===true){if(!fid||!pdf)return;$('#btnsync').classList.add('spin');st('Memeriksa…');
     if(dirty){await flush()}
-    while(syncBusy)await new Promise(r=>setTimeout(r,100));lastVer=null}
-  if(syncBusy||!fid||!pdf||siapData!==coretName()||ANTRE.has(coretName())||$('#view').style.display!=='block'||(manual!==true&&document.visibilityState!=='visible')||dirty){if(manual===true)$('#btnsync').classList.remove('spin');return}
+    while(syncBusy||JALAN.has(coretName()))await new Promise(r=>setTimeout(r,100));lastVer=null}
+  if(syncBusy||!fid||!pdf||siapData!==coretName()||belum(coretName())||$('#view').style.display!=='block'||(manual!==true&&document.visibilityState!=='visible')||dirty){if(manual===true)$('#btnsync').classList.remove('spin');return}
   syncBusy=true;const f=fid,b=book,name=coretName();
   try{const v=await A.ver(name);
-    if(v&&v!==lastVer&&!dirty&&f===fid&&b===book){const cj=await A.get(name);
-      if(!cj.error&&!dirty&&f===fid&&b===book){const exBefore=JSON.stringify(data.extra||[]);
+    if(v&&v!==lastVer&&!dirty&&f===fid&&b===book){const u=touch.n,cj=await A.get(name);
+      if(!cj.error&&!dirty&&u===touch.n&&!belum(name)&&f===fid&&b===book){const exBefore=JSON.stringify(data.extra||[]);
         data.pages=cj.pages||{};data.extra=cj.extra||[];const pinB=JSON.stringify(data.pins||[]);data.pins=cj.pins||[];lastVer=v;const c=DCACHE.get(name);if(c)c.ver=v;undoS.length=redoS.length=0;
         if(JSON.stringify(data.extra)!==exBefore)buildPages(curPage);else Object.values(pages).forEach(d=>redraw(d));
         if(JSON.stringify(data.pins)!==pinB){Object.values(pages).forEach(pinDraw);if(ptab==='pin'&&$('#panel').style.display==='flex')setPTab('pin')}
@@ -1344,7 +1353,7 @@ const TABKEY=WIN2?'coretpdf_tabs_w'+QS.get('win'):'coretpdf_tabs',TABST=WIN2?ses
 let TABS=(()=>{try{return JSON.parse(TABST.getItem(TABKEY)||'[]')}catch(e){return []}})(),ACT=-1;
 const saveTabs=()=>{try{TABST.setItem(TABKEY,JSON.stringify(TABS))}catch(e){}};
 function tabUpd(o){if(ACT<0||!TABS[ACT]||TABS[ACT].fid!==fid)return;Object.assign(TABS[ACT],o);saveTabs();if('book'in o)renderTabs()}
-function tabSnap(){if(ACT>=0&&TABS[ACT]&&TABS[ACT].fid===fid&&pdf){TABS[ACT].page=curPage;TABS[ACT].scale=scale;saveTabs()}}
+function tabSnap(){const te=document.querySelector('.txed');te&&te.blur();if(ACT>=0&&TABS[ACT]&&TABS[ACT].fid===fid&&pdf){TABS[ACT].page=curPage;TABS[ACT].scale=scale;saveTabs()}}
 function tabTitle(t){const nm=t.name.replace(/(\.pdf)+$/i,'');const b=t.fid===fid&&meta.books?meta.books.find(x=>x.id===t.book):null;
   const bn=(b&&b.name)||t.bname;return bn?bn+' · '+nm:nm}
 function renderTabs(){const T=$('#tabs');if(!T)return;if(PRES){T.style.display='none';return}
@@ -1447,7 +1456,7 @@ function pageStep(dir){if(!pdf)return;const v=$('#view'),els=[...v.children].fil
   v.addEventListener('touchstart',e=>{if(!isPaged())return;const pen=[...e.touches].some(t=>t.touchType==='stylus');
     const drawing=e.touches.length===1&&(pen||(document.body.classList.contains('fdraw')&&e.target.tagName==='CANVAS'));
     if(t0&&t0.sw){setX(t0.sw.d,0)}
-    if(drawing||e.touches.length>2){t0=null;return}
+    if(drawing||e.touches.length>2||e.target.closest('button,a,input,textarea,label')){t0=null;return}
     const T=e.touches;t0={x:[...T].reduce((a,t)=>a+t.clientX,0)/T.length,y:[...T].reduce((a,t)=>a+t.clientY,0)/T.length,n:T.length,time:Date.now(),ax:null,sw:null,lx:0,lt:Date.now()};
     t0.lx=t0.x;if(T.length===1&&!land())e.preventDefault()},{passive:false});
   v.addEventListener('touchmove',e=>{if(!isPaged()||!t0||e.touches.length!==1||t0.n!==1)return;const c=e.touches[0],dx=c.clientX-t0.x,dy=c.clientY-t0.y;
@@ -1690,8 +1699,8 @@ function ppPage(){if(!PP.on||!pdf)return;const n=curPage,mn=isMushaf()&&typeof n
     const pg=await pdf.getPage(nn),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(260/v1.width,220/v1.height)*Math.min(devicePixelRatio||1,2)});
     const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=vp.width/Math.min(devicePixelRatio||1,2)+'px';
     await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(curPage===n){box.innerHTML='';box.append(c);c.onclick=()=>gotoPage(nn)}},250)}
-$('#ppnote').oninput=e=>{const n=e.target.dataset.n;meta.notes=meta.notes||{};const v=cleanNote(e.target.innerHTML);if(e.target.textContent.trim())meta.notes[n]=v;else delete meta.notes[n];
-  clearTimeout(PP.nt);PP.nt=setTimeout(()=>saveMeta(),1500)};
+$('#ppnote').oninput=e=>{const n=e.target.dataset.n;if(!n||siapMeta!==fid)return;meta.notes=meta.notes||{};const v=cleanNote(e.target.innerHTML);if(e.target.textContent.trim())meta.notes[n]=v;else delete meta.notes[n];
+  clearTimeout(PP.nt);PP.nt=setTimeout(()=>{PP.nt=0;saveMeta()},1500)};
 $('#ppnote').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')e.target.blur()};
 $('#ppclose').onclick=()=>ppSet(false);
 $('#ppwin').onclick=()=>{window.open(location.pathname+'?present=1','coretpdf_pres',`left=0,top=0,width=${screen.availWidth},height=${screen.availHeight}`);setTimeout(castState,1500)};
@@ -1871,7 +1880,7 @@ const BL=4<<20;
 const A=!ONLINE?{
   list:(f,q)=>getJSON('/api/list?folder='+f+'&q='+encodeURIComponent(q)),
   get:n=>getJSON('/api/data/'+n),
-  put:putJSONLocal,
+  put(n,o){const p=(GS.lock[n]||Promise.resolve()).catch(()=>{}).then(()=>putJSONLocal(n,o));GS.lock[n]=p;return p}, // antre per berkas, sama dengan mode online: simpanan lama tidak boleh tiba belakangan
   doc:id=>pdfjsLib.getDocument({url:'/api/pdf/'+id,rangeChunkSize:262144,disableAutoFetch:true,isEvalSupported:false}).promise,
   ver:async n=>(await getJSON('/api/ver/'+n,1)).v,
 }:{
