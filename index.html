@@ -613,8 +613,9 @@ async function openBook(id,tabState){
 // ---------- halaman ----------
 let io=null,ioVis=null,ready=false;const pgEl={};
 // ---------- ukuran tampilan: n=biasa, a=pas ke isi (buang ruang putih), b=fokus teks (bagian dalam bingkai) ----------
+// PDF boleh mencatat letak bingkainya di Keywords: sq-fokus=x0,y0,x1,y1 (pecahan 0-1 dari kiri atas); itu dipakai untuk fokus teks
 let CMODE='n',CROPS=null;const CROPC={};
-const cbox=n=>{if(CMODE==='n'||typeof n!=='number'||!CROPS)return[0,0,1,1];const c=CROPS[n%2]||CROPS[1-n%2];return c?c[CMODE]:[0,0,1,1]};
+const cbox=n=>{if(CMODE==='n'||typeof n!=='number'||!CROPS)return[0,0,1,1];if(CMODE==='b'&&CROPS.f)return CROPS.f;const c=CROPS[n%2]||CROPS[1-n%2];return c?c[CMODE]:[0,0,1,1]};
 async function pageBoxes(n){const p=await pdf.getPage(n),v1=p.getViewport({scale:1}),W=240,vp=p.getViewport({scale:W/v1.width}),H=Math.round(vp.height);
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);
   await p.render({canvasContext:g,viewport:vp}).promise;const D=g.getImageData(0,0,W,H).data;
@@ -631,10 +632,14 @@ async function pageBoxes(n){const p=await pdf.getPage(n),v1=p.getViewport({scale
   if(l!=null&&r!=null&&t!=null&&bo!=null&&(r-l)*(bo-t)>.3*W*H)B={x0:l+1,y0:t+1,x1:r-1,y1:bo-1};
   const nb=(b,pad)=>[Math.max(0,b.x0/W-pad),Math.max(0,b.y0/H-pad*W/H),Math.min(1,(b.x1+1)/W+pad),Math.min(1,(b.y1+1)/H+pad*W/H)];
   return{a:nb(A,.015),b:nb(B,B===A?.015:-.004)}}
+async function fokusPdf(){try{const k=(await pdf.getMetadata()).info.Keywords,m=/(?:^|[\s,;])sq-fokus=([^\s;]+)/.exec(k||'');if(!m)return null;
+  const v=m[1].split(',');if(v.length!==4||!v.every(x=>/^(\d+(\.\d*)?|\.\d+)$/.test(x)))return null;const[x0,y0,x1,y1]=v.map(Number);
+  return x1<=1&&y1<=1&&x1>x0&&y1>y0&&(x1-x0)*(y1-y0)>.3?[x0,y0,x1,y1]:null}catch(e){return null}}
 async function ensureCrop(){if(CROPC[fid]){CROPS=CROPC[fid];return}const N=pdf.numPages,m=Math.max(1,Math.floor(N/2)),out={};
   for(const par of [0,1]){const sm=[m,m+1,m+2,m+3].filter(n=>n<=N&&n%2===par).concat(N<3?[1]:[]);let u=null;
     for(const n of sm.length?sm:[1]){const b=await pageBoxes(n);if(!b)continue;if(!u)u=JSON.parse(JSON.stringify(b));else for(const k of['a','b']){u[k]=[Math.min(u[k][0],b[k][0]),Math.min(u[k][1],b[k][1]),Math.max(u[k][2],b[k][2]),Math.max(u[k][3],b[k][3])]}}
     if(u)out[par]=u}
+  const f=await fokusPdf();if(f)out.f=f;
   CROPS=CROPC[fid]=out}
 const CNAME={n:'Biasa',a:'Pas ke isi',b:'Fokus teks'};
 function updCropBtn(){const b=$('#btncrop');if(!b)return;b.title='Ukuran tampilan: '+CNAME[CMODE]+' (ketuk untuk ganti)';b.classList.toggle('on',CMODE!=='n');$('#cropb').textContent=CMODE==='n'?'':CMODE==='a'?'1':'2'}
@@ -1176,13 +1181,16 @@ async function drawStrokes(page,strokes,doc){
     if(pts.length>1){const z=P(pts[pts.length-1]);d+=` L ${z[0]} ${z[1]}`}
     page.drawSvgPath(d,Object.assign({x:box.x,y:top,borderWidth:s.w*cw},op))}}
 const loadScript=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('gagal memuat '+src));document.head.append(sc)});
+// PDF terkunci (mis. mushaf nafais.app) bisa dibaca, tetapi pdf-lib tidak bisa membuka kuncinya: hasilnya galat atau halaman rusak. Kuncinya tidak dibongkar; pemakai diberi tahu
+const pesanKunci=ann=>Object.assign(new Error('PDF ini dikunci oleh pembuatnya, jadi '+(ann?'coretan tidak bisa disatukan ke dalam PDF. Coretan Anda tetap tersimpan di SQ View.':'satu halaman tidak bisa disimpan tersendiri.')+' PDF aslinya masih bisa disimpan: pilih “Semua halaman” dan “Tanpa coretan”.'),{awam:true});
 async function buildExport(all,ann,msg){
+  if((!all||ann)&&await pdf.getPermissions().catch(()=>null))throw pesanKunci(ann); // null = tidak terkunci; diperiksa sebelum mengunduh
   if(!window.PDFLib){msg('Menyiapkan alat ekspor…');await loadScript('lib/pdf-lib.min.js')}
   msg('Mengambil PDF dari Drive… 0%');
   const src=await pdfBytes(fid,f=>msg(`Mengambil PDF dari Drive… ${Math.round(f*100)}%`));
   if(all&&!ann)return src; // semua halaman tanpa coretan = berkas asli
   msg('Menyusun PDF…');
-  const sdoc=await PDFLib.PDFDocument.load(src,{ignoreEncryption:true,updateMetadata:false});
+  const sdoc=await PDFLib.PDFDocument.load(src,{ignoreEncryption:true,updateMetadata:false});if(sdoc.isEncrypted)throw pesanKunci(ann);
   const out=all?sdoc:await PDFLib.PDFDocument.create();
   if(!all){const x=extras().find(e=>e.id===exHal);if(typeof exHal==='string'&&!x)throw new Error('halaman catatan ini sudah tidak ada');
     if(x){const s=sdoc.getPage(x.after-1).getSize();out.addPage([s.width,s.height])}else{const [pg]=await out.copyPages(sdoc,[exHal-1]);out.addPage(pg)}} // halaman catatan bisa diekspor sendiri
@@ -1211,7 +1219,7 @@ async function doExport(toDrive){
         await gfetch(r.headers.get('Location'),{method:'PUT',headers:{'Content-Type':'application/pdf'},body:bytes})}
       else{const r=await fetch('/api/ekspor?name='+encodeURIComponent(name),{method:'PUT',body:bytes});const j=await r.json();if(j.error)throw new Error(j.error)}
       msg(`✓ Tersimpan di Drive: Coret PDF/Ekspor/${name} (${mb})`)}
-  }catch(e){msg('Gagal: '+e.message)}
+  }catch(e){msg(e.awam?e.message:'Gagal: '+e.message)}
   btns.forEach(b=>b.disabled=false)}
 $('#exdl').onclick=()=>doExport(false);$('#exdrive').onclick=()=>doExport(true);
 
