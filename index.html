@@ -337,6 +337,13 @@ html.embed #btntheme{display:none}
 .ckr .a{font-family:SQHafs,serif;font-size:24px;line-height:2.05;direction:rtl;text-align:right;padding:3px 2px 5px;overflow-wrap:break-word;min-height:49px}.ckr .t{font-size:14px;line-height:1.55;color:var(--ink2)}
 .ckr mark{background:#FFDDAE;color:inherit;border-radius:5px;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}html.dark .ckr mark{background:#7A5518}
 .ckr .u{border:0;background:transparent;color:var(--brand-text);font-size:13px;font-weight:600;padding:6px 8px 2px 0}html.dark .ckr .u{background:transparent}
+/* Cari kata di PDF yang bukan mushaf: isi PDF dulu, lalu satu baris Al-Qur'an yang selalu tampak dan terbuka bila diketuk */
+.cih{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;padding:10px 2px 6px;font-size:14px}.cih b{flex:1 0 auto}.cih span{color:var(--muted);font-size:13px}
+.cin{padding:6px 2px 8px;font-size:13.5px;line-height:1.55;color:var(--muted)}.cin:empty{display:none}.cin button{display:block;margin:8px 0 2px;font-size:14px;padding:9px 14px}
+.cir .t{overflow-wrap:anywhere}#ckl.buku{overflow-anchor:none}
+#cit{position:sticky;top:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;width:100%;margin:6px 0 0;padding:12px 10px;font-size:14px;font-weight:600;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink)}#cit[hidden],#cia[hidden]{display:none}#cit span{flex:1}#cit .ic{transform:rotate(-90deg);transition:transform .15s}#cit[aria-expanded=true] .ic{transform:rotate(90deg)}#cia{padding-top:8px}
+/* penanda kata yang dicari: hanya tampilan, tidak disimpan dan tidak ikut ekspor */
+.ctd{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none}.ctd i{position:absolute;background:rgba(255,160,40,.36);border-radius:3px;box-shadow:0 0 0 1.5px #F0963A}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol><symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-hl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7M5 11l9 9"/></symbol><symbol id="i-laser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol><symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></symbol><symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol><symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-cast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m9 15.5.6-2.4 5-5a1.2 1.2 0 0 1 1.8 1.8l-5 5z"/></symbol><symbol id="i-al-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol><symbol id="i-al-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol><symbol id="i-al-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol><symbol id="i-al-j" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol><symbol id="i-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol></svg>
 <div id="bar">
@@ -698,7 +705,7 @@ async function render(d){
     L.querySelector('button').onclick=e=>{e.stopPropagation();delBlank(d._n)};L.onpointerdown=e=>e.stopPropagation();d.append(L)}
   const k=mk();d._kw=k.width;d._kh=k.height;k.width=k.height=0; // lapisan coretan baru diberi memori saat ada coretan
   k.style.touchAction='pan-x pan-y pinch-zoom';d.append(k);d._k=k;d._dpr=dpr;pages[d._n]=d;
-  bind(d);redraw(d);pinDraw(d);if(d._n===curPage)castView();
+  bind(d);redraw(d);pinDraw(d);ciGambarTanda(d);if(d._n===curPage)castView();
 }
 // saat diam 4 detik: buang data olahan PDF yang tersimpan (dibuat lagi bila perlu)
 let idleCln=0;function idleClean(){clearTimeout(idleCln);idleCln=setTimeout(()=>{if(!pdf||document.querySelector('.pg[data-busy]'))return;try{pdf.cleanup()}catch(e){}},4000)}
@@ -744,7 +751,7 @@ function findSurah(q){q=normQ(q);if(!q)return SURAH.map((_,i)=>i);
 $('#btnjump').onclick=()=>{const J=$('#jump');if(J.style.display==='flex'){J.style.display='none';return}$('#salin').style.display='none';let v='l';try{v=localStorage.getItem('sqv_jtab')||'l'}catch(e){}jPanel(v)};
 function jPanel(v){const J=$('#jump');J.className='';J.innerHTML='<div class="jt"><button data-j="l">Lompat</button><button data-j="c">Cari kata</button><i></i><button id="jtx" title="Tutup">✕</button></div><div id="jisi"></div>';
   J.querySelectorAll('[data-j]').forEach(b=>{b.classList.toggle('on',b.dataset.j===v);b.onclick=()=>{if(b.dataset.j===v)return;try{localStorage.setItem('sqv_jtab',b.dataset.j)}catch(e){}jPanel(b.dataset.j)}});$('#jtx').onclick=()=>J.style.display='none';
-  v==='c'?bukaCari():bukaLompat()}
+  if(v!=='c')ciTutup();v==='c'?bukaCari():bukaLompat()}
 function bukaLompat(){const J=$('#jump'),I=$('#jisi');
   const go=m=>{J.style.display='none';gotoPage(isMushaf()?toP(m):m)};
   if(!isMushaf()){I.innerHTML=`<div style="display:flex;gap:6px;align-items:center"><b>Halaman</b><input id="jP" type="number" min="1" max="${pdf.numPages}" placeholder="1–${pdf.numPages}" style="width:120px"><button class="pri" id="jGo">Buka</button></div>`;
@@ -845,30 +852,31 @@ $('#btnsalin').onclick=openSalin;
 // ---------- cari kata: tulisan Arab, latin menurut bunyi, arti ----------
 // Mesin dan indeksnya di lib/cari/ (Worker), baru dimuat saat Cari kata pertama dibuka. Indeks hanya dipakai mencari;
 // teks yang TAMPIL selalu dari lib/quran/<surat>.json lewat qSurah, tidak diubah.
-const CK={q:'',arti:localStorage.getItem('sqv_cariarti')==='1',R:null,n:0,top:0,buka:-1,utuh:new Set(),w:null,id:0,sibuk:false,antre:null,el:null};
+const CK={q:'',arti:localStorage.getItem('sqv_cariarti')==='1',R:null,n:0,top:0,buka:-1,utuh:new Set(),w:null,id:0,sibuk:false,antre:null,el:null,buku:null};
+const ckL=()=>CK.el.querySelector(CK.buku?'#cka':'#ckl');   // wadah daftar ayat: seluruh daftar (mushaf), atau bagian Al-Qur'an (PDF lain)
 function ckKirim(m){if(CK.sibuk){CK.antre=m;return}CK.sibuk=true;                                  // satu pencarian dalam satu waktu; yang terakhir diketik yang dikerjakan
   if(!CK.w){CK.w=new Worker('lib/cari/cari.js?v=1');CK.w.onmessage=e=>ckTerima(e.data);CK.w.onerror=()=>{CK.w.terminate();CK.w=null;ckTerima({id:CK.id,galat:'mesin'})}}
   CK.w.postMessage(m)}
 function ckTerima(m){CK.sibuk=false;if(CK.antre){const a=CK.antre;CK.antre=null;ckKirim(a);return}if(m.id!==CK.id)return;
   if(m.galat){CK.R=null;ckPesan('Data pencarian belum terbuka. Periksa internet lalu coba lagi.',[['Coba lagi',ckCari]]);return}
   if(!m.q||!CK.q.trim()){if(!CK.q.trim())ckAwal();return}   // jawaban untuk ketikan kosong (hanya memuat indeks) tidak ditampilkan
-  CK.R=m.r;CK.R.q=m.q;CK.n=0;CK.top=0;CK.buka=-1;CK.utuh.clear();ckGambar()}
-function ckCari(){clearTimeout(CK.t);CK.id++;const L=CK.el.querySelector('#ckl');if(!CK.q.trim()){CK.R=null;ckAwal();ckKirim({id:CK.id,q:'',cara:CK.arti?'arti':'bunyi'});return}
-  if(!CK.R)L.innerHTML='<div class="ckh">Mencari…</div>';ckKirim({id:CK.id,q:CK.q,cara:CK.arti?'arti':'bunyi'})}
-function ckPesan(t,tombol){const L=CK.el.querySelector('#ckl');CK.el.querySelector('#ckn').textContent='';L.innerHTML='<div class="ckh"></div>';const h=L.firstChild;h.textContent=t;
+  CK.R=m.r;CK.R.q=m.q;CK.n=0;if(!CK.buku)CK.top=0;CK.buka=-1;CK.utuh.clear();ckGambar()}
+function ckCari(){clearTimeout(CK.t);CK.id++;const L=ckL();if(CK.buku&&(CI.q!==CK.q||CI.D!==pdf||!CI.re))ciCari();if(!CK.q.trim()){CK.R=null;ckAwal();ckKirim({id:CK.id,q:'',cara:CK.arti?'arti':'bunyi'});return}
+  CK.gl=false;if(CK.buku){CK.R=null;ciBaris()}if(!CK.R)L.innerHTML='<div class="ckh">Mencari…</div>';ckKirim({id:CK.id,q:CK.q,cara:CK.arti?'arti':'bunyi'})}
+function ckPesan(t,tombol){const L=ckL();CK.gl=!CK.R;ciBaris();CK.el.querySelector('#ckn').textContent='';L.innerHTML='<div class="ckh"></div>';const h=L.firstChild;h.textContent=t;
   if(tombol){h.append(document.createElement('br'));tombol.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;h.append(b)})}}
-function ckAwal(){CK.el.querySelector('#ckn').textContent='';CK.el.querySelector('#ckl').innerHTML=CK.arti?'<div class="ckh">Tulis kata dalam bahasa Indonesia, misalnya <b>sabar</b> atau <b>cahaya langit</b>.<br>Terjemah: Kemenag RI, Edisi Penyempurnaan 2019.</div>'
+function ckAwal(){CK.el.querySelector('#ckn').textContent='';if(CK.buku){ciBaris();ciKepala()}ckL().innerHTML=CK.arti?'<div class="ckh">Tulis kata dalam bahasa Indonesia, misalnya <b>sabar</b> atau <b>cahaya langit</b>.<br>Terjemah: Kemenag RI, Edisi Penyempurnaan 2019.</div>'
   :'<div class="ckh">Tulis menurut yang Anda dengar, misalnya <b>robbana atina</b> atau <b>kunfayakun</b>. Ejaan dan spasi bebas. Boleh juga tulisan Arab.<br>Teks yang dicari: riwayat Hafsh.</div>'}
 function ckGanti(arti){CK.arti=arti;try{localStorage.setItem('sqv_cariarti',arti?'1':'0')}catch(e){}CK.el.querySelectorAll('.seg button').forEach(b=>{const on=(b.dataset.c==='t')===arti;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});CK.R=null;ckCari()}
-function ckGambar(){const R=CK.R,L=CK.el.querySelector('#ckl'),N=CK.el.querySelector('#ckn');L.scrollTop=0;
+function ckGambar(){const R=CK.R,L=ckL(),N=CK.el.querySelector('#ckn');L.scrollTop=0;ciBaris();
   if(!R.hasil.length){if(R.pendek)ckPesan('Tulis sedikit lebih panjang, paling sedikit 3 huruf.');
     else if(R.jenis==='arti')ckPesan('Tidak ada terjemah yang memuat kata itu.',[['Cari menurut bunyi',()=>ckGanti(false)]]);
     else ckPesan(R.jenis==='arab'?'Tulisan itu tidak ditemukan.':'Tidak ada ayat yang bunyinya mirip.',[['Cari di arti',()=>ckGanti(true)]]);return}
   N.textContent=R.mungkin?R.hasil.length+' ayat yang mendekati':R.hasil.length+' ayat'+(R.jenis==='arti'?'':' · riwayat Hafsh');L.innerHTML='';
   if(R.mungkin){const h=document.createElement('div');h.className='ckh m';h.innerHTML=R.jenis==='arti'?'<span>Tidak ada yang memuat semua kata itu. <b>Yang paling mendekati:</b></span>':'<span>Tidak ada yang persis. <b>Mungkin maksudnya:</b></span>';
     if(R.jenis!=='arti'){const b=document.createElement('button');b.textContent='Cari di arti';b.onclick=()=>ckGanti(true);h.append(b)}L.append(h)}
-  ckMuat();if(CK.fokus){CK.fokus=false;L.querySelector('.ckr').focus()}}
-function ckMuat(){const R=CK.R,L=CK.el.querySelector('#ckl');if(!R||CK.n>=R.hasil.length)return;const f=document.createDocumentFragment(),a=CK.n;CK.n=Math.min(R.hasil.length,a+20);for(let i=a;i<CK.n;i++)f.append(ckKartu(R.hasil[i],i));L.append(f)}
+  ckMuat();if(CK.fokus&&!CK.buku){CK.fokus=false;L.querySelector('.ckr').focus()}}
+function ckMuat(){const R=CK.R,L=ckL();if(!R||(CK.buku&&!CI.terbuka)||CK.n>=R.hasil.length)return;const f=document.createDocumentFragment(),a=CK.n;CK.n=Math.min(R.hasil.length,a+20);for(let i=a;i<CK.n;i++)f.append(ckKartu(R.hasil[i],i));L.append(f)}
 // potongan kata yang tampil: semua, atau (ayat panjang) hanya sekitar kata yang cocok, paling banyak tiga potong. inti = letak yang harus kelihatan
 function ckKata(kata,cocok,utuh,inti){const n=kata.length,box=document.createDocumentFragment();let P=[[0,n]];
   if(!utuh&&n>24){const k=(inti||cocok).slice(0,3).sort((x,y)=>x[0]-y[0]);P=[];(k.length?k:[[0,0]]).forEach(x=>{const a=Math.max(0,x[0]-5),b=Math.min(n,x[1]+7),z=P[P.length-1];if(z&&a<=z[1]+3)z[1]=Math.max(z[1],b);else P.push([a,b])});
@@ -888,7 +896,7 @@ function ckKartu(h,i){const d=document.createElement('div');d.className='ckr'+(i
     let b=d.querySelector('.u');if(ringkas||u){if(!b){b=document.createElement('button');b.className='u';d.append(b);b.onclick=e=>{e.stopPropagation();CK.utuh.has(i)?CK.utuh.delete(i):CK.utuh.add(i);isi()}}b.textContent=u?'Ringkas lagi':'Tampilkan utuh'}
   }).catch(()=>{d.querySelector('.t').textContent='Ayat belum terbuka. Periksa internet, lalu ketuk untuk mencoba lagi.';d._gagal=1});
   d.onclick=()=>{if(d._gagal){d._gagal=0;isi();return}ckBuka(h,i)};isi();return d}
-function ckBuka(h,i){const L=CK.el.querySelector('#ckl');CK.buka=i;CK.top=L.scrollTop;L.querySelectorAll('.ckr').forEach(x=>x.classList.toggle('on',x._i===i));$('#jump').style.display='none';
+function ckBuka(h,i){const L=CK.el.querySelector('#ckl');CK.buka=i;CK.top=L.scrollTop;ckL().querySelectorAll('.ckr').forEach(x=>x.classList.toggle('on',x._i===i));$('#jump').style.display='none';
   const p=isMushaf()?toP(pageOfAyah(h.s,h.a)):0;if(p>=1&&p<=pdf.numPages){gotoPage(p);st(`${SURAH[h.s-1]} ${h.a} · hal. ${toM(p)}. Hasil lain: ketuk 🔎`)}else{if(isMushaf())st('Halaman ayat ini tidak ada di PDF ini');$('#salin').style.display='none';openSalin([h.s,h.a])}}
 function bukaCari(){const J=$('#jump'),I=$('#jisi');J.classList.add('jcari');J.style.display='flex';const baru=!CK.el;
   if(baru){const E=CK.el=document.createElement('div');E.style.display='contents';
@@ -900,16 +908,104 @@ function bukaCari(){const J=$('#jump'),I=$('#jisi');J.classList.add('jcari');J.s
     L.addEventListener('scroll',()=>{if(L.scrollTop+L.clientHeight>L.scrollHeight-600)ckMuat();CK.top=L.scrollTop},{passive:true});
     const V=window.visualViewport,pendek=()=>{if(J.classList.contains('jcari'))J.classList.toggle('pendek',(V?V.height:innerHeight)<330)};(V||window).addEventListener('resize',pendek);CK.pendek=pendek;
     // papan ketik: Enter = cari sekarang lalu ke hasil pertama; panah = pindah hasil; Escape = tutup. Tidak diteruskan ke pintasan halaman dan alat tulis
-    E.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;const K=[...L.querySelectorAll('.ckr')],k=K.indexOf(document.activeElement);
+    E.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;const K=[...L.querySelectorAll('.ckr,#cit')].filter(x=>x.offsetParent),k=K.indexOf(document.activeElement);
       if(e.key==='Escape'){J.style.display='none';q.blur()}
-      else if(e.target===q&&e.key==='Enter'){e.preventDefault();const pas=CK.R&&CK.R.q===CK.q;if(!pas)ckCari();if(matchMedia('(pointer:coarse)').matches)q.blur();else if(!pas)CK.fokus=true;else if(K[0])K[0].focus()}
+      else if(e.target===q&&e.key==='Enter'){e.preventDefault();const pas=CK.buku?CI.q===CK.q:CK.R&&CK.R.q===CK.q;if(!pas)ckCari();if(matchMedia('(pointer:coarse)').matches)q.blur();else if(!pas)CK.fokus=true;else if(K[0])K[0].focus()}
       else if(e.key==='ArrowDown'&&(e.target===q||k>=0)){e.preventDefault();const t=K[k+1];if(t){t.focus();t.scrollIntoView({block:'nearest'})}}
       else if(e.key==='ArrowUp'&&k>=0){e.preventDefault();if(k)K[k-1].focus();else q.focus()}
       else if(k>=0&&e.target===K[k]&&(e.key==='Enter'||e.key===' ')){e.preventDefault();K[k].click()}});
   }
   CK.pendek();const atas=CK.top;I.innerHTML='';I.append(CK.el);const q=CK.el.querySelector('#ckq'),L=CK.el.querySelector('#ckl');
-  if(baru)ckGanti(CK.arti);else if(CK.R){L.querySelectorAll('.ckr .h span').forEach((x,n)=>{const h=CK.R.hasil[n];if(h)x.textContent=(isMushaf()?'Hal. ':'Hal. mushaf ')+pageOfAyah(h.s,h.a)});L.scrollTop=atas}
+  if(ciSusun()||baru)ckGanti(CK.arti);else if(CK.buku){if(CI.D!==pdf)ciCari();else{L.scrollTop=atas;ciMulai()}}else if(CK.R){L.querySelectorAll('.ckr .h span').forEach((x,n)=>{const h=CK.R.hasil[n];if(h)x.textContent=(isMushaf()?'Hal. ':'Hal. mushaf ')+pageOfAyah(h.s,h.a)});L.scrollTop=atas}
   if(!CK.q||!matchMedia('(pointer:coarse)').matches)setTimeout(()=>q.focus({preventScroll:true}),0)}
+
+// ---------- cari isi PDF (satu kotak dengan Cari kata; hanya untuk PDF yang bukan mushaf) ----------
+// Mesinnya lib/cari/isi.js, dimuat saat pertama mencari. Teks halaman dibaca bertahap selama panel terbuka dan hanya dipegang di memori
+// selama PDF-nya terbuka: tidak dikirim, tidak disimpan. Penanda kata hanya tampilan (tidak masuk data coretan dan ekspor).
+const CI={M:null,muat:null,S:new WeakMap(),D:null,q:'',re:null,H:new Map(),jalan:0,sibuk:false,galat:'',terbuka:false,tetap:false,buka:0,tanda:null,nt:0,gulir:0};
+const CIBESAR=25e6;   // di atas ini pengguna diberi tahu dulu, sebab pencarian bisa mengunduh sebagian besar berkas
+const ciMesin=()=>CI.muat||(CI.muat=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/cari/isi.js?v=1';s.onload=()=>ok(CI.M=window.CARI_ISI);s.onerror=()=>{s.remove();CI.muat=null;no(new Error('mesin'))};document.head.append(s)}));
+const ciToko=()=>{let S=CI.S.get(pdf);if(!S)CI.S.set(pdf,S={T:[],baca:0,ukuran:null,boleh:false,rk:null});return S};
+const ciEl=s=>CK.el.querySelector(s);
+const ciTampak=()=>CK.buku&&CK.el&&CK.el.isConnected&&$('#jump').style.display==='flex';
+// menunggu paling lama 60 detik; potongan yang gagal diunduh (versi online) langsung dianggap berhenti dan diminta ulang saat dicoba lagi
+const ciPutus=()=>{const t=ONLINE&&GS.putus&&GS.putus[fid];return t&&t._gagal&&t._gagal.length?t:null};
+const ciWaktu=p=>{let t;const t0=Date.now();return Promise.race([p,new Promise((_,no)=>t=setInterval(()=>{if(ciPutus()||Date.now()-t0>60000)no(new Error('lama'))},400))]).finally(()=>clearInterval(t))};
+// susunan panel mengikuti jenis PDF. true = susunannya baru saja berganti
+function ciSusun(){const buku=!isMushaf();if(CK.buku===buku)return false;CK.buku=buku;const L=ciEl('#ckl'),s=ciEl('.cks'),q=ciEl('#ckq');L.innerHTML='';L.classList.toggle('buku',buku);
+  q.placeholder=buku?"Kata di PDF ini atau di Al-Qur'an":'Kata yang Anda dengar atau baca';q.setAttribute('aria-label',buku?"Cari kata di PDF ini dan di Al-Qur'an":"Cari kata Al-Qur'an");
+  if(!buku){ciEl('.ckb').after(s);return true}
+  L.innerHTML='<div id="cip"><div class="cih"><b aria-live="polite"></b><span></span></div><div class="cin" id="cin1"></div><div id="cil"></div><div class="cin" id="cin2"></div></div><button id="cit" aria-expanded="false" hidden><span></span><svg class="ic"><use href="#i-back"/></svg></button><div id="cia" hidden><div id="cka"></div></div>';
+  ciEl('#cia').prepend(s);ciEl('#cit').onclick=()=>ciAyat(!CI.terbuka);if(CI.terbuka)ciAyat(true,true);return true}
+function ciAyat(buka,diam){CI.terbuka=buka;ciEl('#cit').setAttribute('aria-expanded',buka);ciEl('#cia').hidden=!buka;if(!buka)return;if(CK.R&&!CK.n)ckMuat();const L=ciEl('#ckl');ciEl('#cia').style.minHeight=Math.max(0,L.clientHeight-ciEl('#cit').offsetHeight)+'px';if(!diam)L.scrollTop=ciEl('#cip').offsetHeight}
+function ciBaris(){if(!CK.buku)return;const b=ciEl('#cit'),R=CK.R;b.hidden=!CK.q.trim();if(!CI.terbuka)ciEl('#cia').hidden=true;else ciEl('#cia').hidden=b.hidden;
+  b.firstChild.textContent="Di Al-Qur'an"+(CK.arti?' (arti)':'')+': '+(CK.gl?'belum terbuka':!R?'mencari…':R.pendek?'tulis paling sedikit 3 huruf':!R.hasil.length?'tidak ada':R.hasil.length+' ayat'+(R.mungkin?' yang mendekati':''))}
+function ciCari(){const L=ciEl('#ckl');CI.D=pdf;CI.q=CK.q;CI.H.clear();CI.buka=0;CI.galat='';CI.re=null;CI.jalan++;CI.sibuk=false;ciHapusTanda();ciEl('#cil').innerHTML='';L.scrollTop=CK.top=0;ciBaris();
+  if(!CK.q.trim())return ciKepala();
+  if(!pdf)return ciKepala();                                                                       // PDF masih dibuka; dicari saat panel dibuka lagi
+  if(!CI.M){ciKepala();ciMesin().then(()=>{if(CK.buku&&pdf&&CI.D===pdf&&!CI.re)ciCari()},()=>{CI.galat='mesin';ciKepala()});return}
+  CI.re=CI.M.pola(CK.q);if(!CI.re)return ciKepala();
+  const f=document.createDocumentFragment();ciToko().T.forEach((t,n)=>{const j=CI.M.hitung(t.n,CI.re);if(j){CI.H.set(n,j);f.append(ciKartu(n,j))}});ciEl('#cil').append(f);ciFokus();ciMulai()}
+function ciFokus(){if(CK.fokus&&CI.H.size){CK.fokus=false;ciEl('#cil .ckr').focus()}}
+// halaman tanpa teks, teks yang tidak terbaca, dan tulisan Arab yang tidak utuh. Tulisan pendek yang sama di banyak halaman (cap aplikasi pemindai) tidak dihitung sebagai teks
+function ciRingkas(S,N){if(S.rk&&S.rk.baca===S.baca)return S.rk;const r={baca:S.baca,kosong:0,rusak:0,cacat:0},cap={};
+  S.T.forEach(t=>{if(t.m==='teks'&&t.s.length<90){const k=t.s.replace(/[\d\s]+/g,'');cap[k]=(cap[k]||0)+1}});const sama=new Set(Object.keys(cap).filter(k=>cap[k]>=Math.max(3,N*.4)));
+  S.T.forEach(t=>{if(t.m==='kosong'||(t.s.length<90&&sama.has(t.s.replace(/[\d\s]+/g,''))))r.kosong++;else{if(t.m==='rusak')r.rusak++;if(t.c)r.cacat++}});return S.rk=r}
+function ciKepala(){if(!CK.buku||!CK.el)return;const b=ciEl('.cih b'),k=ciEl('.cih span'),a=ciEl('#cin1'),z=ciEl('#cin2'),kosong=!CK.q.trim();ciEl('.cih').style.display=kosong?'none':'';a.textContent=z.textContent=k.textContent='';
+  const tombol=(n,f)=>{const t=document.createElement('button');t.textContent=n;t.onclick=f;a.append(t)},n=CI.H.size;
+  if(kosong){a.textContent="Tulis kata yang ingin Anda cari di PDF ini. Ayat Al-Qur'an yang cocok ikut dicari, menurut bunyinya.";return}
+  if(CI.galat==='mesin'){b.textContent='Di PDF ini';a.textContent='Pencarian isi PDF belum terbuka. Periksa internet lalu coba lagi.';tombol('Coba lagi',ciCari);return}
+  if(!CI.M||!pdf){b.textContent='Di PDF ini: mencari…';return}
+  if(!CI.re){b.textContent='Di PDF ini';a.textContent='Tulis paling sedikit 2 huruf.';return}
+  const S=ciToko(),N=pdf.numPages,selesai=S.baca>=N,arab=/[\u0621-\u064A]/.test(CI.q);b.textContent=n||selesai?`Di PDF ini: ${n} halaman`:'Di PDF ini: mencari…';
+  if(CI.sibuk)k.textContent=`Membaca halaman ${Math.min(N,S.baca+1)} dari ${N}`;
+  else if(!selesai&&S.ukuran>CIBESAR&&!S.boleh){b.textContent='Di PDF ini';a.textContent=`PDF ini besar (${Math.round(S.ukuran/1e6)} MB). Untuk mencari isinya, sebagian besar berkasnya mungkin perlu diunduh dulu.`;tombol('Cari di PDF ini',()=>{S.boleh=true;ciMulai()});return}
+  else if(CI.galat==='baca'){a.textContent=`Baru ${S.baca} dari ${N} halaman yang terbaca. Periksa internet lalu coba lagi. Bila tetap berhenti, muat ulang aplikasi.`;tombol('Coba lagi',ciMulai);return}
+  if(!selesai)return;const r=ciRingkas(S,N);
+  if(r.kosong===N){b.textContent='Di PDF ini';a.textContent='Isi PDF ini berupa gambar, jadi tidak bisa dicari.';return}
+  if(!n&&r.rusak&&r.rusak+r.kosong>=N*.9){b.textContent='Di PDF ini';a.textContent='Tulisan di PDF ini tidak tersimpan sebagai huruf yang bisa dibaca aplikasi, jadi hasil pencariannya tidak bisa dipegang.';return}
+  const P=[];if(r.kosong)P.push(`${r.kosong} dari ${N} halaman tidak berisi teks (kosong atau berupa gambar), jadi tidak ikut dicari.`);
+  if(arab&&r.cacat)P.push(`Tulisan Arab di ${r.cacat} halaman PDF ini tidak tersimpan utuh, jadi kata Arab bisa terlewat.`);else if(r.rusak)P.push(`Tulisan di ${r.rusak} halaman tidak terbaca dengan benar, jadi kata di sana bisa terlewat.`);
+  if(!n)P.unshift('Kata itu tidak ditemukan di halaman yang bisa dibaca.');(!n||r.kosong>N*.1?a:z).textContent=P.join(' ')}
+function ciKartu(n,j){const d=document.createElement('div'),s=ciToko().T[n].s,p=CI.M.potong(s,CI.M.temu(s,CI.re));d.className='ckr cir'+(n===CI.buka?' on':'');d.tabIndex=0;d.setAttribute('role','button');d._h=n;
+  d.innerHTML='<div class="h"><b></b><span></span></div><div class="t"></div>';d.querySelector('b').textContent='Halaman '+n;d.querySelector('span').textContent=j>1?j+' kali':'';const t=d.querySelector('.t'),x=p.isi.map(y=>y[0]).join('');t.dir=(x.match(/[\u0621-\u064A\uFB50-\uFEFC]/g)||[]).length>(x.match(/[a-z]/gi)||[]).length?'rtl':'ltr';if(p.awal)t.append('… ');
+  p.isi.forEach(([x,k])=>{if(!k)return t.append(x);const m=document.createElement('mark');m.textContent=x;t.append(m)});if(p.akhir)t.append(' …');d.onclick=()=>ciTuju(n);return d}
+// satu halaman selesai dibaca: hasilnya disisipkan menurut urutan halaman tanpa menggeser daftar yang sedang dilihat
+function ciTemu(n){const S=ciToko(),j=CI.M.hitung(S.T[n].n,CI.re);if(!j||CI.H.has(n))return;CI.H.set(n,j);const K=ciEl('#cil'),L=ciEl('#ckl'),C=K.children;let a=0,b=C.length;while(a<b){const m=(a+b)>>1;if(C[m]._h<n)a=m+1;else b=m}
+  const d=ciKartu(n,j),atas=C[a];K.insertBefore(d,atas||null);if(L.scrollTop>0&&d.offsetTop<L.scrollTop)L.scrollTop+=d.offsetHeight;ciFokus()}
+async function ciUkuran(){try{if(ONLINE)return GS.sizes[fid]||0;const c=new AbortController(),r=await fetch('/api/pdf/'+fid,{headers:{Range:'bytes=0-0'},signal:c.signal}),u=+((r.headers.get('Content-Range')||'').split('/')[1]||r.headers.get('Content-Length')||0);c.abort();return u}catch(e){return 0}}
+// menunggu selama halaman sedang digambar atau pengguna sedang menggulir/menulis, supaya itu didahulukan
+async function ciTenang(hidup){const t0=Date.now(),repot=()=>document.querySelector('.pg[data-busy]')||Date.now()-CI.gulir<250;while(hidup()&&repot()&&Date.now()-t0<15000)await new Promise(r=>setTimeout(r,60))}
+['scroll','pointerdown','pointermove'].forEach(e=>$('#view').addEventListener(e,()=>CI.gulir=Date.now(),{passive:true}));
+async function ciMulai(){const D=pdf,S=ciToko(),N=D.numPages,no=++CI.jalan,hidup=()=>no===CI.jalan&&D===pdf&&ciTampak();CI.galat='';CI.sibuk=false;if(!CI.re||S.baca>=N)return ciKepala();
+  if(S.ukuran===null){const u=await ciUkuran();S.ukuran=u;if(!hidup())return}
+  if(S.ukuran>CIBESAR&&!S.boleh)return ciKepala();
+  const pt=ciPutus();if(pt){const g=pt._gagal;pt._gagal=[];g.forEach(([a,b])=>pt.requestDataRange(a,b))}
+  CI.sibuk=true;ciKepala();const awal=typeof curPage==='number'?curPage:1;let gagal=0;
+  for(let i=0;i<N;i++){const n=(awal-1+i)%N+1;if(S.T[n])continue;await ciTenang(hidup);if(!hidup())return;
+    try{const p=await ciWaktu(D.getPage(n)),t=await ciWaktu(p.getTextContent({disableNormalization:true}));
+      if(!S.T[n]){const s=CI.M.susun(t.items).s;S.T[n]={s,n:CI.M.ratakan(s).n,m:CI.M.mutu(s),c:CI.M.cacat(s)};S.baca++}
+      if(D===pdf&&!pages[n])try{p.cleanup()}catch(e){}                                              // lepaskan data olahan halaman; yang sedang tampil dibiarkan
+      if(ONLINE)while(GS.blocks.size>8)GS.blocks.delete(GS.blocks.keys().next().value)}              // potongan unduhan yang sudah diserahkan ke pdf.js tidak ditahan dua kali
+    catch(e){if(!hidup())return;if(++gagal>2||e.message==='lama')break;continue}
+    if(D===pdf&&CI.D===D&&CI.re&&CK.buku)ciTemu(n);if(!hidup())return;ciKepala()}
+  CI.sibuk=false;if(S.baca<N)CI.galat='baca';idleClean();ciKepala()}
+function ciTutup(){CI.jalan++;CI.sibuk=false;ciHapusTanda()}
+// panel ditutup lewat jalan mana pun: pembacaan berhenti. Penanda hilang, kecuali panel tertutup karena hasil PDF diketuk
+(()=>{const J=$('#jump');let buka=false;new MutationObserver(()=>{const b=J.style.display==='flex';if(b===buka)return;buka=b;if(b)return;if(CI.tetap){CI.tetap=false;CI.jalan++;CI.sibuk=false}else ciTutup()}).observe(J,{attributes:true,attributeFilter:['style']})})();
+function ciTuju(n){CI.buka=n;ciEl('#cil').querySelectorAll('.ckr').forEach(x=>x.classList.toggle('on',x._h===n));CK.top=ciEl('#ckl').scrollTop;CI.tetap=true;$('#jump').style.display='none';gotoPage(n);st(`Halaman ${n}. Hasil lain: ketuk 🔎`);ciTandai(n)}
+function ciHapusTanda(){CI.nt++;CI.tanda=null;document.querySelectorAll('.ctd').forEach(e=>e.remove())}
+// letak kata: dari perintah gambar halaman itu sendiri (tepat per huruf); bila tidak bisa, diperkirakan dari lebar baris
+async function ciTandai(n){ciHapusTanda();const D=pdf,re=CI.re,no=CI.nt,ketuk=Date.now(),basi=()=>no!==CI.nt||pdf!==D;
+  try{const p=await D.getPage(n),t=await p.getTextContent({disableNormalization:true});for(let i=0;i<100&&!pages[n]&&!basi();i++)await new Promise(r=>setTimeout(r,80));if(basi())return;let H=[];
+    try{const siap=[...(p._intentStates||new Map()).values()].map(x=>x.operatorList).find(o=>o&&o.lastChunk&&o.fnArray.length),o=siap||await p.getOperatorList();if(basi())return;
+      H=CI.M.hurufDi(o,pdfjsLib.OPS,id=>{try{return p.commonObjs.get(id)}catch(e){return null}})}catch(e){}
+    CI.tanda={D,n,q:CI.M.letak(t.items,t.styles,re,H)};ciGambarTanda(pages[n]);if(lastIn<=ketuk)ciLihat(n)}catch(e){}}
+function ciGambarTanda(d){if(!d||!d._vp)return;d.querySelectorAll('.ctd').forEach(e=>e.remove());const T=CI.tanda;if(!T||T.D!==pdf||T.n!==d._n)return;const vp=d._vp,cb=d._cb||[0,0,1,1],L=document.createElement('div');L.className='ctd';
+  T.q.forEach(k=>{const P=k.q.map(z=>vp.convertToViewportPoint(z[0],z[1])),x=P.map(z=>z[0]),y=P.map(z=>z[1]),x0=Math.min(...x),y0=Math.min(...y),e=document.createElement('i');
+    e.style.cssText=`left:${x0-cb[0]*vp.width-1}px;top:${y0-cb[1]*vp.height}px;width:${Math.max(...x)-x0+2}px;height:${Math.max(...y)-y0}px`;L.append(e)});d.append(L)}
+function ciLihat(n){const v=$('#view'),d=pgEl[n],e=d&&d.querySelector('.ctd i');if(!e)return;const y=d.offsetTop+e.offsetTop,x=d.offsetLeft+e.offsetLeft,h=e.offsetHeight,w=e.offsetWidth;
+  if(y<v.scrollTop+6||y+h>v.scrollTop+v.clientHeight-6)v.scrollTop=y-v.clientHeight*.35;if(x<v.scrollLeft+4||x+w>v.scrollLeft+v.clientWidth-4)v.scrollLeft=x-v.clientWidth*.3}
 
 // ---------- gambar (dengan tekanan pena) ----------
 const W=d=>d._vp.width;
@@ -2015,7 +2111,7 @@ const A=!ONLINE?{
       const bs=await Promise.all(idx.map(blk));const out=new Uint8Array(e0-s0);let o=0;
       bs.forEach((b,j)=>{const a=idx[j]*BL,part=b.subarray(Math.max(s0-a,0),Math.min(e0-a,b.length));out.set(part,o);o+=part.length});return out};
     const t=new pdfjsLib.PDFDataRangeTransport(size,null);
-    t.requestDataRange=(s0,e0)=>{read(s0,e0).then(d=>t.onDataRange(s0,d)).catch(err=>st('Gagal mengambil PDF: '+err.message))};
+    t.requestDataRange=(s0,e0)=>{read(s0,e0).then(d=>t.onDataRange(s0,d)).catch(err=>{(t._gagal=t._gagal||[]).push([s0,e0]);GS.putus[id]=t;st('Gagal mengambil PDF: '+err.message)})};(GS.putus=GS.putus||{})[id]=null;
     return pdfjsLib.getDocument({range:t,length:size,rangeChunkSize:262144,disableAutoFetch:true,isEvalSupported:false}).promise},
 };
 async function boot(){
