@@ -924,7 +924,7 @@ function bukaCari(){const J=$('#jump'),I=$('#jisi');J.classList.add('jcari');J.s
 // selama PDF-nya terbuka: tidak dikirim, tidak disimpan. Penanda kata hanya tampilan (tidak masuk data coretan dan ekspor).
 const CI={M:null,muat:null,S:new WeakMap(),D:null,q:'',re:null,H:new Map(),jalan:0,sibuk:false,galat:'',terbuka:false,tetap:false,buka:0,tanda:null,nt:0,gulir:0};
 const CIBESAR=25e6;   // di atas ini pengguna diberi tahu dulu, sebab pencarian bisa mengunduh sebagian besar berkas
-const ciMesin=()=>CI.muat||(CI.muat=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/cari/isi.js?v=1';s.onload=()=>ok(CI.M=window.CARI_ISI);s.onerror=()=>{s.remove();CI.muat=null;no(new Error('mesin'))};document.head.append(s)}));
+const ciMesin=()=>CI.muat||(CI.muat=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/cari/isi.js?v=1';const gagal=()=>{s.remove();CI.muat=null;no(new Error('mesin'))};s.onload=()=>window.CARI_ISI?ok(CI.M=window.CARI_ISI):gagal();s.onerror=gagal;document.head.append(s)}));
 const ciToko=()=>{let S=CI.S.get(pdf);if(!S)CI.S.set(pdf,S={T:[],baca:0,ukuran:null,boleh:false,rk:null});return S};
 const ciEl=s=>CK.el.querySelector(s);
 const ciTampak=()=>CK.buku&&CK.el&&CK.el.isConnected&&$('#jump').style.display==='flex';
